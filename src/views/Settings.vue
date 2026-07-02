@@ -19,15 +19,17 @@
       </div>
 
       <!-- BUTTON CONTAINER: Now sits tightly right beneath the header -->
-      <div class="d-flex flex-column ga-3 mx-3 pa-3" style="background-color: #f9f9f9">
+      <div v-if="authStore.currUser.admin" class="d-flex flex-column ga-3 mx-3 pa-3" style="background-color: #f9f9f9">
         <div>
           <v-btn color="primary" variant="outlined" class="pa-2" @click.stop="openChangePasswordDialog">
             Change password
           </v-btn>
         </div>
-      </div>
-
-      <div class="d-flex flex-column ga-3 mx-3 pa-3" style="background-color: #f9f9f9">
+        <div>
+          <v-btn color="primary" variant="outlined" class="pa-2 my-4" @click.stop="openStorageAuditDialog">
+            Audit Storage
+          </v-btn>
+        </div>
         <div>
           <v-btn color="primary" variant="outlined" class="pa-2" @click.stop="handleSignOut">Sign out</v-btn>
         </div>
@@ -45,49 +47,37 @@
     </v-container>
 
     <PasswordChangeDialog ref="pwdDialog" />
+    <StorageAudit ref="storageAuditDialog" />
   </v-container>
 </template>
 <script setup>
-import { ref, watch, nextTick, onMounted } from 'vue';
-import { useRouter, useRoute } from 'vue-router';
-import { useCategoryStore } from '@/stores/category';
-import { useAccountStore } from '@/stores/account';
+import { ref } from 'vue';
+import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { auth } from '../firebase';
 import { signOut } from 'firebase/auth';
-import CategoryDialog from '@/components/CategoryDialog.vue';
 import PasswordChangeDialog from '@/components/PasswordChangeDialog.vue';
+import StorageAudit from '@/components/StorageAudit.vue';
 import { alertDialog } from '@/ui/dialogState.js';
 import { clearKey } from '@/services/keyVault';
 import { marked } from 'marked';
-import { getStorage } from 'firebase/storage';
-import { getApp } from 'firebase/app';
 import { VERSION, BUILD_DATE } from '@/services/version-info.js';
 import { db } from '@/firebase';
-import {
-  collection,
-  doc,
-  query,
-  getDocs,
-  getDoc,
-  where,
-  updateDoc,
-  addDoc,
-  writeBatch,
-  orderBy,
-} from 'firebase/firestore';
+import { collection, query, getDocs, where } from 'firebase/firestore';
 import { encryptBlob, decryptBlob } from '../services/enc.js';
 
-const menuOpen = ref(false);
 const router = useRouter();
-const route = useRoute();
-const categoryStore = useCategoryStore();
-const accountStore = useAccountStore();
 const authStore = useAuthStore();
+
 const pwdDialog = ref(null);
+const storageAuditDialog = ref(false);
 
 function openChangePasswordDialog() {
   pwdDialog.value.open();
+}
+
+function openStorageAuditDialog() {
+  storageAuditDialog.value.openStorageAudit();
 }
 // quick manual test, paste into a component or run in browser console
 async function testBlobRoundtrip() {
@@ -118,20 +108,6 @@ async function checkEncryptedDataField() {
 
   console.log('Records with missing/empty encryptedData:', problems);
   return problems;
-}
-
-async function checkForUnencrypted() {
-  const collections = ['accounts', 'documents'];
-  const results = {};
-
-  for (const colName of collections) {
-    const q = query(collection(db, colName), where('enc', '==', false));
-    const snapshot = await getDocs(q);
-    results[colName] = snapshot.docs.map((d) => d.id);
-  }
-
-  console.log('Unencrypted documents found:', results);
-  return results;
 }
 
 const handleSignOut = async () => {

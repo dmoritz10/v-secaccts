@@ -161,6 +161,7 @@ async function reEncryptDocumentFiles(documents) {
     results.push(entry);
   }
 
+  console.log('Decrypt Document images', results.length);
   return results;
 }
 
@@ -195,6 +196,8 @@ async function uploadReEncryptedFiles(decryptedEntries) {
     }
   }
 
+  console.log('Encrypt and upload Document images', completed.length);
+
   return completed;
 }
 
@@ -220,35 +223,56 @@ async function submit() {
     return;
   }
 
-  blockScreen();
-
   const oldKey = getKey();
 
   try {
+    blockScreen('Decrypt Accounts');
+    console.log('Decrypt Accounts');
+
     const acctsSnapshot = await getDocs(collection(db, 'accounts'));
     const accts = acctsSnapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
     const decAccts = await decryptAccts(accts);
 
+    blockScreen('Decrypt Documents');
+    console.log('Decrypt Documents');
     const docsSnapshot = await getDocs(collection(db, 'documents'));
     const docs = docsSnapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
     const decDocs = await decryptAccts(docs);
 
     // Decrypt all document files with the OLD key, while it's still active
+    blockScreen('Decrypt Document Images');
+    console.log('Decrypt Document Images');
     const decryptedFileEntries = await reEncryptDocumentFiles(docs);
 
     const verifierData = await buildVerifierData(newPwd.value);
     newPwd.value = null;
     const newKey = verifierData.key;
-
     setKey(newKey);
 
+    blockScreen('Encrypt Accounts');
+    console.log('Encrypt Accounts');
     const reEncAccts = await encryptAccts(decAccts);
+
+    blockScreen('Encrypt Documents');
+    console.log('Encrypt Documents');
     const reEncDocs = await encryptAccts(decDocs);
 
     // Re-encrypt + re-upload files with the NEW key
+    blockScreen('Re-encrypt and upload  Document Images');
+    console.log('Re-encrypt and upload  Document Images');
+    console.warn('Not coverable after this step');
+
+    // Failure to complete means that some or all document files are encrypted with new password
+    // and uploaded to storage, but the password doesn't match the rest of the database including
+    // options/vault. Bad news
+
     await uploadReEncryptedFiles(decryptedFileEntries);
 
+    blockScreen('Upload re-encrypted Accounts, Documents and commit new password');
+    console.log('Upload re-encrypted Accounts, Documents and commit new password');
+
     await commitPasswordChange(verifierData, reEncAccts, reEncDocs);
+    console.log('commitPasswordChange complete');
 
     toast('Change of password is complete', 3000);
   } catch (error) {
