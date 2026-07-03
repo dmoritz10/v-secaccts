@@ -21,17 +21,27 @@
       <!-- BUTTON CONTAINER: Now sits tightly right beneath the header -->
       <div v-if="authStore.currUser.admin" class="d-flex flex-column ga-3 mx-3 pa-3" style="background-color: #f9f9f9">
         <div>
-          <v-btn color="primary" variant="outlined" class="pa-2" @click.stop="openChangePasswordDialog">
+          <v-btn color="primary" variant="tonal" class="pa-2 mb-4" @click.stop="openChangePasswordDialog">
             Change password
           </v-btn>
         </div>
         <div>
-          <v-btn color="primary" variant="outlined" class="pa-2 my-4" @click.stop="openStorageAuditDialog">
+          <v-btn color="primary" variant="tonal" class="pa-2 mb-4" @click.stop="openStorageAuditDialog">
             Audit Storage
           </v-btn>
         </div>
         <div>
-          <v-btn color="primary" variant="outlined" class="pa-2" @click.stop="handleSignOut">Sign out</v-btn>
+          <v-btn color="primary" variant="tonal" class="pa-2 mb-4" @click.stop="openStorageBackupRestoreDialog">
+            Backup / Restore Storage
+          </v-btn>
+        </div>
+        <div>
+          <v-btn color="primary" variant="tonal" class="pa-2 mb-4" @click.stop="restoreAllSheets">
+            Restore All Firebase Collections
+          </v-btn>
+        </div>
+        <div>
+          <v-btn color="primary" variant="tonal" class="pa-2" @click.stop="handleSignOut">Sign out</v-btn>
         </div>
       </div>
 
@@ -48,16 +58,16 @@
 
     <PasswordChangeDialog ref="pwdDialog" />
     <StorageAudit ref="storageAuditDialog" />
+    <StorageBackupRestore ref="storageBackupRestoreDialog" />
   </v-container>
 </template>
+
 <script setup>
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { auth } from '../firebase';
 import { signOut } from 'firebase/auth';
-import PasswordChangeDialog from '@/components/PasswordChangeDialog.vue';
-import StorageAudit from '@/components/StorageAudit.vue';
 import { alertDialog } from '@/ui/dialogState.js';
 import { clearKey } from '@/services/keyVault';
 import { marked } from 'marked';
@@ -66,19 +76,29 @@ import { db } from '@/firebase';
 import { collection, query, getDocs, where } from 'firebase/firestore';
 import { encryptBlob, decryptBlob } from '../services/enc.js';
 
+import PasswordChangeDialog from '@/components/PasswordChangeDialog.vue';
+import StorageAudit from '@/components/StorageAudit.vue';
+import StorageBackupRestore from '@/components/StorageBackupRestore.vue';
+import { restoreAllSheets } from '@/services/restoreDB';
+
 const router = useRouter();
 const authStore = useAuthStore();
 
 const pwdDialog = ref(null);
-const storageAuditDialog = ref(false);
-
 function openChangePasswordDialog() {
   pwdDialog.value.open();
 }
 
+const storageAuditDialog = ref(false);
 function openStorageAuditDialog() {
   storageAuditDialog.value.openStorageAudit();
 }
+
+const storageBackupRestoreDialog = ref(false);
+function openStorageBackupRestoreDialog() {
+  storageBackupRestoreDialog.value.openStorageBackupRestore();
+}
+
 // quick manual test, paste into a component or run in browser console
 async function testBlobRoundtrip() {
   const original = new Blob(['hello world test content'], { type: 'text/plain' });

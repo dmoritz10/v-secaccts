@@ -11,7 +11,7 @@
               </v-col>
               <!-- Sandwich / 3-dot menu -->
               <v-col cols="1" class="d-flex justify-end">
-                <v-menu location="bottom-end">
+                <!-- <v-menu location="bottom-end">
                   <template #activator="{ props }">
                     <v-btn icon v-bind="props" variant="text">
                       <v-icon>mdi-dots-vertical</v-icon>
@@ -22,7 +22,7 @@
                       <v-list-item-title>Restore DB from Backup</v-list-item-title>
                     </v-list-item>
                   </v-list>
-                </v-menu>
+                </v-menu> -->
               </v-col>
             </v-row>
           </v-sheet>
@@ -179,7 +179,7 @@ async function submit() {
     return;
   }
 
-  // pwd.value = 'Whodat123#';
+  // pwd.value = '#';
   var key = await verifyPassword(pwd.value, vault);
 
   pwd.value = null;

@@ -1,6 +1,7 @@
 import { db, storage } from '@/firebase';
 import { collection, getDocs } from 'firebase/firestore';
-import { ref as storageRef, listAll, getMetadata } from 'firebase/storage';
+import { ref as storageRef, listAll, getMetadata, getBytes } from 'firebase/storage';
+import { decryptMessage, decryptBlob } from '@/services/enc';
 
 function formatBytes(bytes) {
   if (bytes === 0) return '0 B';
@@ -9,27 +10,98 @@ function formatBytes(bytes) {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+async function verifyEncryptedData(value, docId, collection) {
+  if (!value) return { ok: false, reason: 'missing encryptedData field' };
+
+  try {
+    const decrypted = await decryptMessage(value);
+    JSON.parse(decrypted); // must be valid JSON
+    return { ok: true };
+  } catch (e) {
+    return {
+      ok: false,
+      reason:
+        e instanceof SyntaxError
+          ? 'decrypted but not valid JSON — possible plaintext or corruption'
+          : 'failed to decrypt — wrong key or not encrypted',
+    };
+  }
+}
+
+async function verifyStorageFile(path, mimeType) {
+  try {
+    const fileRef = storageRef(storage, path);
+    const arrayBuffer = await getBytes(fileRef);
+    const encryptedBlob = new Blob([arrayBuffer]);
+    const decryptedBlob = await decryptBlob(encryptedBlob, mimeType || 'image/jpeg');
+
+    // Verify decrypted content has valid magic bytes
+    const header = new Uint8Array(await decryptedBlob.slice(0, 12).arrayBuffer());
+
+    const isJpeg = header[0] === 0xff && header[1] === 0xd8 && header[2] === 0xff;
+    const isPng = header[0] === 0x89 && header[1] === 0x50;
+    const isPdf = header[0] === 0x25 && header[1] === 0x50 && header[2] === 0x44 && header[3] === 0x46;
+
+    if (!isJpeg && !isPng && !isPdf) {
+      return { ok: false, reason: 'decrypted but unrecognized file format' };
+    }
+
+    return { ok: true, size: arrayBuffer.byteLength };
+  } catch (e) {
+    return {
+      ok: false,
+      reason: 'failed to decrypt — wrong key or file corrupt',
+    };
+  }
+}
+
 async function auditStorageVsFirestore() {
   const results = {
+    // Structure audit
     orphanedStorageFiles: [],
     brokenFirestoreRefs: [],
     matched: [],
     totalStorageUsed: 0,
+
+    // Encryption audit
+    encryptionIssues: [],
+    encryptionOk: 0,
   };
 
-  // 1. Get all Firestore documents
-  const snapshot = await getDocs(collection(db, 'documents'));
-  const firestoreDocs = snapshot.docs.map((d) => ({
-    id: d.id,
-    name: d.data().name || '(unnamed)',
-    frontPath: d.data().frontPath || null,
-    backPath: d.data().backPath || null,
-  }));
+  // ── 1. Firestore documents ──────────────────────────────────────────────────
+  const [accountsSnap, documentsSnap] = await Promise.all([
+    getDocs(collection(db, 'accounts')),
+    getDocs(collection(db, 'documents')),
+  ]);
 
-  // 2. Get all Storage files + their metadata
+  const allFirestoreDocs = [
+    ...accountsSnap.docs.map((d) => ({ col: 'accounts', id: d.id, ...d.data() })),
+    ...documentsSnap.docs.map((d) => ({ col: 'documents', id: d.id, ...d.data() })),
+  ];
+
+  // ── 2. Verify encryptedData on every account/document ──────────────────────
+  await Promise.all(
+    allFirestoreDocs.map(async (doc) => {
+      const check = await verifyEncryptedData(doc.encryptedData, doc.id, doc.col);
+      if (!check.ok) {
+        results.encryptionIssues.push({
+          type: 'firestore',
+          collection: doc.col,
+          id: doc.id,
+          name: doc.name || doc.provider || '(unnamed)',
+          reason: check.reason,
+        });
+      } else {
+        results.encryptionOk++;
+      }
+    })
+  );
+
+  // ── 3. Storage structure audit ─────────────────────────────────────────────
+  const firestoreDocItems = allFirestoreDocs.filter((d) => d.col === 'documents');
+
   const storageList = await listAll(storageRef(storage, 'documents'));
-
-  const storageFiles = new Map(); // path → { size, sizeFormatted }
+  const storageFiles = new Map();
 
   await Promise.all(
     storageList.prefixes.map(async (folderRef) => {
@@ -41,6 +113,7 @@ async function auditStorageVsFirestore() {
             size: meta.size,
             sizeFormatted: formatBytes(meta.size),
             updated: meta.updated,
+            contentType: meta.contentType,
           });
           results.totalStorageUsed += meta.size;
         })
@@ -48,46 +121,65 @@ async function auditStorageVsFirestore() {
     })
   );
 
-  // 3. Build expected paths from Firestore
-  const expectedPaths = new Set();
-  for (const doc of firestoreDocs) {
-    if (doc.frontPath) expectedPaths.add(doc.frontPath);
-    if (doc.backPath) expectedPaths.add(doc.backPath);
+  const expectedPaths = new Map(); // path → { docName, mimeType }
+  for (const doc of firestoreDocItems) {
+    if (doc.frontPath) expectedPaths.set(doc.frontPath, { docName: doc.name || '(unnamed)', mimeType: doc.frontType });
+    if (doc.backPath) expectedPaths.set(doc.backPath, { docName: doc.name || '(unnamed)', mimeType: doc.backType });
   }
 
-  // 4. Orphaned Storage files
+  // Orphaned Storage files
   for (const [path, meta] of storageFiles) {
     if (!expectedPaths.has(path)) {
-      results.orphanedStorageFiles.push({
-        path,
-        ...meta,
-      });
+      results.orphanedStorageFiles.push({ path, ...meta });
     }
   }
 
-  // 5. Broken Firestore refs + matched
-  for (const doc of firestoreDocs) {
-    const frontMissing = doc.frontPath && !storageFiles.has(doc.frontPath);
-    const backMissing = doc.backPath && !storageFiles.has(doc.backPath);
+  // ── 4. Verify encryption on Storage files + check structural match ──────────
+  await Promise.all(
+    firestoreDocItems.map(async (doc) => {
+      const frontMissing = doc.frontPath && !storageFiles.has(doc.frontPath);
+      const backMissing = doc.backPath && !storageFiles.has(doc.backPath);
 
-    if (frontMissing || backMissing) {
-      results.brokenFirestoreRefs.push({
-        id: doc.id,
-        name: doc.name,
-        missingFront: frontMissing ? doc.frontPath : null,
-        missingBack: backMissing ? doc.backPath : null,
-      });
-    } else if (doc.frontPath || doc.backPath) {
-      const frontSize = doc.frontPath ? storageFiles.get(doc.frontPath)?.sizeFormatted : null;
-      const backSize = doc.backPath ? storageFiles.get(doc.backPath)?.sizeFormatted : null;
-      results.matched.push({
-        id: doc.id,
-        name: doc.name,
-        frontSize,
-        backSize,
-      });
-    }
-  }
+      if (frontMissing || backMissing) {
+        results.brokenFirestoreRefs.push({
+          id: doc.id,
+          name: doc.name || '(unnamed)',
+          missingFront: frontMissing ? doc.frontPath : null,
+          missingBack: backMissing ? doc.backPath : null,
+        });
+        return;
+      }
+
+      // Verify encryption on existing files
+      const fileChecks = await Promise.all([
+        doc.frontPath ? verifyStorageFile(doc.frontPath, doc.frontType) : null,
+        doc.backPath ? verifyStorageFile(doc.backPath, doc.backType) : null,
+      ]);
+
+      const [frontCheck, backCheck] = fileChecks;
+      const frontBad = frontCheck && !frontCheck.ok;
+      const backBad = backCheck && !backCheck.ok;
+
+      if (frontBad || backBad) {
+        results.encryptionIssues.push({
+          type: 'storage',
+          id: doc.id,
+          name: doc.name || '(unnamed)',
+          reason: [frontBad ? `front: ${frontCheck.reason}` : null, backBad ? `back: ${backCheck.reason}` : null]
+            .filter(Boolean)
+            .join(' | '),
+        });
+      } else if (doc.frontPath || doc.backPath) {
+        results.encryptionOk++;
+        results.matched.push({
+          id: doc.id,
+          name: doc.name || '(unnamed)',
+          frontSize: frontCheck ? formatBytes(frontCheck.size) : null,
+          backSize: backCheck ? formatBytes(backCheck.size) : null,
+        });
+      }
+    })
+  );
 
   results.totalStorageUsedFormatted = formatBytes(results.totalStorageUsed);
   return results;

@@ -1,4 +1,3 @@
-
 rules_version = '2';
 
 service firebase.storage {
@@ -26,6 +25,10 @@ service firebase.storage {
     }
 
     match /documents/{allPaths=**} {
+      allow read, write: if isFullyAuthorized();
+    }
+
+    match /backup/{allPaths=**} {
       allow read, write: if isFullyAuthorized();
     }
   }

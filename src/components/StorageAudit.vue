@@ -1,37 +1,65 @@
 <template>
-  <v-dialog v-model="showStorageAudit" max-width="400">
-    <v-card class="ma-4">
-      <v-card-title>Storage Audit</v-card-title>
+  <v-dialog v-model="showStorageAudit" fullscreen>
+    <v-card>
+      <v-card-title>
+        <span>Storage & Encryption Audit</span>
+        <span class="justify-end mx-0 px-0">
+          <v-btn color="primary" variant="text" class="px-0" @click="close">Close</v-btn>
+        </span>
+      </v-card-title>
       <v-card-text>
         <p class="text-body-2 mb-3">
-          Compares Storage files against Firestore document references to find orphaned files or broken links.
+          Verifies Storage/Firestore structural integrity and confirms all encrypted data is decryptable with the
+          current key.
         </p>
         <v-btn color="primary" variant="outlined" :loading="isAuditing" @click="runAudit">Run Audit</v-btn>
 
         <div v-if="auditResults" class="mt-4">
           <!-- Summary -->
-          <v-alert
-            :type="
-              auditResults.orphanedStorageFiles.length === 0 && auditResults.brokenFirestoreRefs.length === 0
-                ? 'success'
-                : 'warning'
-            "
-            class="mb-3">
-            {{ auditResults.matched.length }} matched | {{ auditResults.orphanedStorageFiles.length }} orphaned |
-            {{ auditResults.brokenFirestoreRefs.length }} broken | Total: {{ auditResults.totalStorageUsedFormatted }}
+          <v-alert :type="hasIssues ? 'warning' : 'success'" class="mb-3">
+            <div>{{ auditResults.encryptionOk }} items verified OK</div>
+            <div v-if="auditResults.encryptionIssues.length">
+              ⚠️ {{ auditResults.encryptionIssues.length }} encryption issues found
+            </div>
+            <div v-if="auditResults.orphanedStorageFiles.length">
+              ⚠️ {{ auditResults.orphanedStorageFiles.length }} orphaned Storage files
+            </div>
+            <div v-if="auditResults.brokenFirestoreRefs.length">
+              ⚠️ {{ auditResults.brokenFirestoreRefs.length }} broken Firestore references
+            </div>
+            <div>Total Storage used: {{ auditResults.totalStorageUsedFormatted }}</div>
           </v-alert>
-
-          <!-- Orphaned Storage files -->
-          <div v-if="auditResults.orphanedStorageFiles.length">
-            <div class="text-subtitle-2 text-error mb-1">Orphaned Storage files (no matching document):</div>
+          <!-- All clear -->
+          <div v-if="!hasIssues" class="text-success my-2">
+            ✅ All data is correctly encrypted and Storage is in sync.
+          </div>
+          <!-- Encryption issues -->
+          <div v-if="auditResults.encryptionIssues.length" class="mb-3">
+            <div class="text-subtitle-2 text-error mb-1">Encryption issues:</div>
             <v-list density="compact">
-              <v-list-item v-for="path in auditResults.orphanedStorageFiles" :key="path" :subtitle="path"></v-list-item>
+              <v-list-item
+                v-for="issue in auditResults.encryptionIssues"
+                :key="issue.id + issue.type"
+                :title="`[${issue.collection || issue.type}] ${issue.name}`"
+                :subtitle="issue.reason"></v-list-item>
             </v-list>
           </div>
 
-          <!-- Broken Firestore references -->
-          <div v-if="auditResults.brokenFirestoreRefs.length" class="mt-2">
-            <div class="text-subtitle-2 text-error mb-1">Broken Firestore references (file missing from Storage):</div>
+          <!-- Orphaned Storage files -->
+          <div v-if="auditResults.orphanedStorageFiles.length" class="mb-3">
+            <div class="text-subtitle-2 text-error mb-1">Orphaned Storage files:</div>
+            <v-list density="compact">
+              <v-list-item
+                v-for="file in auditResults.orphanedStorageFiles"
+                :key="file.path"
+                :title="file.path"
+                :subtitle="`${file.sizeFormatted} — ${new Date(file.updated).toLocaleDateString()}`"></v-list-item>
+            </v-list>
+          </div>
+
+          <!-- Broken refs -->
+          <div v-if="auditResults.brokenFirestoreRefs.length" class="mb-3">
+            <div class="text-subtitle-2 text-error mb-1">Broken Firestore references:</div>
             <v-list density="compact">
               <v-list-item
                 v-for="doc in auditResults.brokenFirestoreRefs"
@@ -41,16 +69,9 @@
             </v-list>
           </div>
 
-          <!-- All clear -->
-          <div
-            v-if="auditResults.orphanedStorageFiles.length === 0 && auditResults.brokenFirestoreRefs.length === 0"
-            class="text-success">
-            ✅ Storage and Firestore are perfectly in sync.
-          </div>
-
-          <!-- Updated matched list — show sizes -->
-          <div v-if="auditResults.matched.length" class="mt-2">
-            <div class="text-subtitle-2 mb-1">Matched documents:</div>
+          <!-- Matched with sizes -->
+          <div v-if="auditResults.matched.length">
+            <div class="text-subtitle-2 mb-1">Verified Storage files:</div>
             <v-list density="compact">
               <v-list-item
                 v-for="doc in auditResults.matched"
@@ -59,30 +80,14 @@
                 :subtitle="`Front: ${doc.frontSize || '—'} | Back: ${doc.backSize || '—'}`"></v-list-item>
             </v-list>
           </div>
-
-          <!-- Updated orphaned list — show sizes -->
-          <div v-if="auditResults.orphanedStorageFiles.length">
-            <div class="text-subtitle-2 text-error mb-1">Orphaned Storage files:</div>
-            <v-list density="compact">
-              <v-list-item
-                v-for="file in auditResults.orphanedStorageFiles"
-                :key="file.path"
-                :title="file.path"
-                :subtitle="`${file.sizeFormatted} — last updated ${new Date(file.updated).toLocaleDateString()}`"></v-list-item>
-            </v-list>
-          </div>
         </div>
       </v-card-text>
-      <v-card-actions>
-        <v-spacer></v-spacer>
-        <v-btn text @click="close">Close</v-btn>
-      </v-card-actions>
     </v-card>
   </v-dialog>
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 import { auditStorageVsFirestore } from '@/services/storageAudit';
 import { alertDialog } from '@/ui/dialogState.js';
 
@@ -98,6 +103,14 @@ function close() {
 
 const isAuditing = ref(false);
 const auditResults = ref(null);
+
+const hasIssues = computed(
+  () =>
+    auditResults.value &&
+    (auditResults.value.encryptionIssues.length > 0 ||
+      auditResults.value.orphanedStorageFiles.length > 0 ||
+      auditResults.value.brokenFirestoreRefs.length > 0)
+);
 
 async function runAudit() {
   isAuditing.value = true;
