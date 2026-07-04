@@ -25,7 +25,6 @@
             <div v-if="auditResults.brokenFirestoreRefs.length">
               ⚠️ {{ auditResults.brokenFirestoreRefs.length }} broken Firestore references
             </div>
-            <div>Total Storage used: {{ auditResults.totalStorageUsedFormatted }}</div>
           </v-alert>
           <!-- All clear -->
           <div v-if="!hasIssues" class="text-success my-2">
@@ -69,8 +68,9 @@
 
           <!-- Matched with sizes -->
           <div v-if="auditResults.matched.length">
-            <div class="text-subtitle-2 mb-1">
-              Verified Storage files: {{ auditResults.matched.length }} folders / {{ auditResults.fileCount }} files
+            <div class="text-subtitle-2 font-weight-bold mb-1">
+              Verified Storage: {{ auditResults.matched.length }} folders / {{ auditResults.fileCount }} files /
+              {{ auditResults.totalStorageUsedFormatted }}
             </div>
 
             <v-list density="compact">

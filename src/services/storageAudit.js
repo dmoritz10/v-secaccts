@@ -183,8 +183,9 @@ async function auditStorageVsFirestore() {
       }
     })
   );
-
+  results.matched.sort((a, b) => a.name.localeCompare(b.name));
   results.totalStorageUsedFormatted = formatBytes(results.totalStorageUsed);
+
   return results;
 }
 
