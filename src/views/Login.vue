@@ -179,7 +179,7 @@ async function submit() {
     return;
   }
 
-  pwd.value = 'Whodat123#';
+  // pwd.value = 'hidan#';
   var key = await verifyPassword(pwd.value, vault);
 
   pwd.value = null;
