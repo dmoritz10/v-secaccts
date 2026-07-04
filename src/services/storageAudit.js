@@ -61,6 +61,7 @@ async function auditStorageVsFirestore() {
     orphanedStorageFiles: [],
     brokenFirestoreRefs: [],
     matched: [],
+    fileCount: 0,
     totalStorageUsed: 0,
 
     // Encryption audit
@@ -171,6 +172,8 @@ async function auditStorageVsFirestore() {
         });
       } else if (doc.frontPath || doc.backPath) {
         results.encryptionOk++;
+        if (frontCheck) results.fileCount++;
+        if (backCheck) results.fileCount++;
         results.matched.push({
           id: doc.id,
           name: doc.name || '(unnamed)',

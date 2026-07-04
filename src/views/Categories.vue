@@ -27,6 +27,12 @@
                       <v-list-item @click="goToAllAccounts">
                         <v-list-item-title>Show all Accounts</v-list-item-title>
                       </v-list-item>
+                      <v-list-item @click="goToAllFavorites">
+                        <v-list-item-title>Show all Favorites</v-list-item-title>
+                      </v-list-item>
+                      <v-list-item @click="goToAllAutoPay">
+                        <v-list-item-title>Show all Auto Pay</v-list-item-title>
+                      </v-list-item>
 
                       <v-list-item @click="handleSignOut">
                         <v-list-item-title>Sign out</v-list-item-title>
@@ -214,13 +220,30 @@ const goToCategoryAccounts = (catId) => {
 };
 
 const goToAllAccounts = () => {
-  accountStore.selectedAllAccts = true;
+  accountStore.selectedAllAccts = 'Accounts';
   accountStore.selectedCatId = '';
   console.log('goToAllAccounts');
   accountStore.setFilters([]);
   router.push('/accounts');
 };
 
+const goToAllFavorites = () => {
+  accountStore.selectedAllAccts = 'Favorites';
+  accountStore.selectedCatId = '';
+  console.log('goToAllAccounts');
+  accountStore.setFilters(['favorite']);
+  router.push('/accounts');
+};
+
+const goToAllAutoPay = () => {
+  accountStore.selectedAllAccts = 'Auto Pay';
+  accountStore.selectedCatId = '';
+  console.log('goToAllAccounts');
+  accountStore.setFilters(['autoPay']);
+  router.push('/accounts');
+};
+
+goToAllFavorites;
 const scrollToCategory = (scrollTo) => {
   if (scrollTo && typeof scrollTo === 'string') {
     nextTick(() => {

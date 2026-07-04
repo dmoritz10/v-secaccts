@@ -19,7 +19,7 @@
                 </v-col>
                 <v-col class="text-center">
                   <h1 class="subtitle-1 grey--text text-center" style="white-space: pre-line; line-height: 1.2">
-                    {{ accountStore.selectedAllAccts ? 'All Accounts' : categoryName }}
+                    {{ accountStore.selectedAllAccts ? `All ${accountStore.selectedAllAccts}` : categoryName }}
                   </h1>
                 </v-col>
                 <!-- Sandwich / 3-dot menu -->
@@ -55,9 +55,9 @@
               </v-row>
               <v-row class="ma-0 pa-0">
                 <v-col class="text-center ma-0 pa-0" col="3">
-                  <h2 class="text-success ma-0 pa-0">
+                  <h3 class="text-success ma-0 pa-0">
                     {{ filteredAccounts.length }}
-                  </h2>
+                  </h3>
                   <!-- <p class="subtitle-1 grey--text text-center ma-0 pa-0">
                     Accounts
                   </p> -->
@@ -203,7 +203,7 @@ const accountStore = useAccountStore();
 const categoryStore = useCategoryStore();
 const authStore = useAuthStore();
 const menuOpen = ref(false);
-accountStore.setFilters([]);
+// accountStore.setFilters([]);
 
 const categoryIdFromRoute = computed(() => route.query.id || '');
 const categoryName = computed(() => route.query.name || '');

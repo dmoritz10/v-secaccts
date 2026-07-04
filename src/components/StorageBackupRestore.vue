@@ -3,19 +3,18 @@
     <div class="d-flex flex-column bg-surface" style="min-height: 100vh">
       <!-- Backup section -->
       <v-card>
-        <v-card-title>
-          <span>Storage Backup/Restore</span>
-          <span class="justify-end">
-            <v-btn color="primary" variant="text" class="mx-0 px-0" @click="close">Close</v-btn>
-          </span>
-        </v-card-title>
+        <v-card-title>Storage Backup/Restore</v-card-title>
         <v-card-text>
           <p class="text-body-2 mb-3">
             Creates a dated snapshot of all document files in Storage. Up to 3 snapshots are kept — oldest is deleted
             automatically.
           </p>
 
-          <v-btn color="primary" variant="outlined" :loading="isBackingUp" @click="runBackup">Run Backup</v-btn>
+          <div class="d-flex align-center">
+            <v-btn color="primary" variant="outlined" :loading="isBackingUp" @click="runBackup">Run Backup</v-btn>
+            <v-spacer></v-spacer>
+            <v-btn color="primary" variant="outlined" class="px-0" @click="close">Close</v-btn>
+          </div>
 
           <v-progress-linear
             v-if="backupProgress"

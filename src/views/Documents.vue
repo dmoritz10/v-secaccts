@@ -19,7 +19,7 @@
                 </v-col>
                 <v-col class="text-center">
                   <h1 style="white-space: pre-line; line-height: 1.2" class="subtitle-1 grey--text text-center">
-                    {{ documentStore.selectedAllDocs ? 'All Documents' : documentName }}
+                    {{ documentStore.selectedAllDocs ? `All ${documentStore.selectedAllDocs}` : documentName }}
                   </h1>
                 </v-col>
                 <!-- Sandwich / 3-dot menu -->
@@ -46,9 +46,9 @@
               </v-row>
               <v-row class="ma-0 pa-0">
                 <v-col class="text-center ma-0 pa-0" col="3">
-                  <h2 class="text-success ma-0 pa-0">
+                  <h3 class="text-success ma-0 pa-0">
                     {{ filteredDocuments.length }}
-                  </h2>
+                  </h3>
                   <!-- <p class="subtitle-1 grey--text text-center ma-0 pa-0">
                     Documents
                   </p> -->
@@ -193,7 +193,7 @@ const documentStore = useDocumentStore();
 const docCategoryStore = useDocCategoryStore();
 const authStore = useAuthStore();
 const menuOpen = ref(false);
-documentStore.setFilters([]);
+// documentStore.setFilters([]);
 
 const docCategoryIdFromRoute = computed(() => route.query.id || '');
 const documentName = computed(() => route.query.name || '');

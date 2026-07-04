@@ -41,6 +41,7 @@
             required></v-text-field>
 
           <v-text-field
+            v-if="!docCatIsANote"
             v-model="formData.provider"
             label="Provider"
             autocomplete="off"
@@ -55,12 +56,14 @@
             required
             density="compact"></v-text-field>
           <v-text-field
+            v-if="!docCatIsANote"
             v-model="formData.docNbr"
             :label="docNbrFieldLabel"
             autocomplete="off"
             variant="outlined"
             clearable></v-text-field>
           <v-text-field
+            v-if="!docCatIsANote"
             v-model="formData.pinNbr"
             :label="pinNbrFieldLabel"
             autocomplete="off"
@@ -222,6 +225,8 @@ const selectedDocCategory = computed(() =>
 
 const docNbrFieldLabel = computed(() => selectedDocCategory.value?.docNbrFieldLabel || 'Doc Nbr');
 const pinNbrFieldLabel = computed(() => selectedDocCategory.value?.pinNbrFieldLabel || 'Pin Nbr');
+
+const docCatIsANote = computed(() => docCategoryStore.docCategoryNameFor(props.formData.docCategoryId) === 'Notes');
 
 async function handleMagicFill(side) {
   const blob = side === 'front' ? await getCurrentFrontBlob() : await getCurrentBackBlob();

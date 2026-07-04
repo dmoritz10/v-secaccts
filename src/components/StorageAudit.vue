@@ -1,19 +1,17 @@
 <template>
   <v-dialog v-model="showStorageAudit" fullscreen>
     <v-card>
-      <v-card-title>
-        <span>Storage & Encryption Audit</span>
-        <span class="justify-end mx-0 px-0">
-          <v-btn color="primary" variant="text" class="px-0" @click="close">Close</v-btn>
-        </span>
-      </v-card-title>
+      <v-card-title>Storage & Encryption Audit</v-card-title>
       <v-card-text>
         <p class="text-body-2 mb-3">
           Verifies Storage/Firestore structural integrity and confirms all encrypted data is decryptable with the
           current key.
         </p>
-        <v-btn color="primary" variant="outlined" :loading="isAuditing" @click="runAudit">Run Audit</v-btn>
-
+        <div class="d-flex align-center">
+          <v-btn color="primary" variant="outlined" :loading="isAuditing" @click="runAudit">Run Audit</v-btn>
+          <v-spacer></v-spacer>
+          <v-btn color="primary" variant="outlined" class="px-0" @click="close">Close</v-btn>
+        </div>
         <div v-if="auditResults" class="mt-4">
           <!-- Summary -->
           <v-alert :type="hasIssues ? 'warning' : 'success'" class="mb-3">
@@ -71,7 +69,10 @@
 
           <!-- Matched with sizes -->
           <div v-if="auditResults.matched.length">
-            <div class="text-subtitle-2 mb-1">Verified Storage files:</div>
+            <div class="text-subtitle-2 mb-1">
+              Verified Storage files: {{ auditResults.matched.length }} folders / {{ auditResults.fileCount }} files
+            </div>
+
             <v-list density="compact">
               <v-list-item
                 v-for="doc in auditResults.matched"

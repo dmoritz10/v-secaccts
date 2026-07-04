@@ -51,7 +51,7 @@
                 </td>
               </tr>
 
-              <tr v-if="currentDocument?.provider">
+              <tr v-if="currentDocument?.provider && !docCatIsANote">
                 <td class="text-green-darken-3 font-weight-bold">Provider</td>
                 <td>
                   <h3>{{ currentDocument?.provider }}</h3>
@@ -77,10 +77,12 @@
                 </td>
               </tr>
 
-              <tr v-if="currentDocument?.docNbr">
+              <tr v-if="currentDocument?.docNbr && !docCatIsANote">
                 <td class="text-green-darken-3 font-weight-bold">{{ docNbrFieldLabel }}</td>
                 <td>
-                  <h3>{{ currentDocument?.docNbr }}</h3>
+                  <h3>
+                    {{ currentDocument?.docNbr }}
+                  </h3>
                 </td>
                 <td class="icon-cell">
                   <v-icon
@@ -89,7 +91,7 @@
                     @click="copyToClipboard(currentDocument?.docNbr, 'Doc Nbr')"></v-icon>
                 </td>
               </tr>
-              <tr v-if="currentDocument?.pinNbr">
+              <tr v-if="currentDocument?.pinNbr && !docCatIsANote">
                 <td class="text-green-darken-3 font-weight-bold">{{ pinNbrFieldLabel }}</td>
                 <td>
                   <h3>{{ currentDocument?.pinNbr }}</h3>
@@ -226,6 +228,10 @@ const route = useRoute();
 const router = useRouter();
 const documentStore = useDocumentStore();
 const docCategoryStore = useDocCategoryStore();
+
+const docCatIsANote = computed(
+  () => docCategoryStore.docCategoryNameFor(currentDocument?.value.docCategoryId) === 'Notes'
+);
 
 const textIsLoaded = ref(false);
 const filesAreLoaded = ref(false);

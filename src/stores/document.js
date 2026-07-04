@@ -71,8 +71,10 @@ export const useDocumentStore = defineStore('document', () => {
 
     // Filter by search query
     if (query) {
-      filtered = filtered.filter((account) => account.provider?.toLowerCase().includes(query));
-      filtered = filtered.filter((account) => account.name?.toLowerCase().includes(query));
+      filtered = filtered.filter(
+        (account) => account.provider?.toLowerCase().includes(query) || account.name?.toLowerCase().includes(query)
+      );
+      // filtered = filtered.filter((account) => account.name?.toLowerCase().includes(query));
     }
 
     // Filter by activeFilters

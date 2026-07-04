@@ -27,6 +27,9 @@
                       <v-list-item @click="goToAllDocuments">
                         <v-list-item-title>Show all Documents</v-list-item-title>
                       </v-list-item>
+                      <v-list-item @click="goToAllFavorites">
+                        <v-list-item-title>Show all Favorites</v-list-item-title>
+                      </v-list-item>
 
                       <v-list-item @click="handleSignOut">
                         <v-list-item-title>Sign out</v-list-item-title>
@@ -212,10 +215,18 @@ const goToDocCategoryAccounts = (catId) => {
 };
 
 const goToAllDocuments = () => {
-  documentStore.selectedAllDocs = true;
+  documentStore.selectedAllDocs = 'Documents';
   documentStore.selectedDocCatId = '';
   console.log('goToAllDocuments');
   documentStore.setFilters([]);
+  router.push('/documents');
+};
+
+const goToAllFavorites = () => {
+  documentStore.selectedAllDocs = 'Favorites';
+  documentStore.selectedDocCatId = '';
+  console.log('goToAllDocuments');
+  documentStore.setFilters(['favorite']);
   router.push('/documents');
 };
 
