@@ -116,7 +116,7 @@
                     flat
                     outlined
                     class="transparent-btn close-btn"
-                    @click.stop="documentStore.cycleFavorite(account.id, account.favorite)">
+                    @click.stop="documentStore.cycleFavorite(account.id, account.favorite, true)">
                     <v-icon :color="account.favorite === true ? 'blue' : account.favorite || undefined">
                       {{ account.favorite ? 'mdi-star' : 'mdi-star-outline' }}
                     </v-icon>

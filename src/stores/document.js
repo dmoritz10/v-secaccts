@@ -291,7 +291,9 @@ export const useDocumentStore = defineStore('document', () => {
 
   const FAVORITE_STATES = [null, 'blue-darken-1', 'green-darken-3', 'yellow-darken-4'];
 
-  async function cycleFavorite(documentId, currentValue) {
+  async function cycleFavorite(documentId, currentValue, admin = false) {
+    if (!admin) return; // only allow admin to change favorite
+
     // normalize old boolean values into the new state set
     const current =
       currentValue === true ? 'blue' : currentValue === false || currentValue == null ? null : currentValue;
