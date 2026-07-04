@@ -2,41 +2,44 @@
   <v-dialog v-model="show" max-width="400">
     <v-card>
       <v-card-title class="text-h6">Change Password</v-card-title>
+      <v-form @submit.prevent="submit">
+        <v-card-text>
+          <v-text-field
+            v-model="currentPwd"
+            label="Current Password"
+            autofocus
+            autocomplete="off"
+            :type="showCurrentPwd ? 'text' : 'password'"
+            :append-inner-icon="showCurrentPwd ? 'mdi-eye-off' : 'mdi-eye'"
+            @click:append-inner="showCurrentPwd = !showCurrentPwd"
+            variant="outlined" />
 
-      <v-card-text>
-        <v-text-field
-          v-model="currentPwd"
-          label="Current Password"
-          autofocus
-          :type="showCurrentPwd ? 'text' : 'password'"
-          :append-inner-icon="showCurrentPwd ? 'mdi-eye-off' : 'mdi-eye'"
-          @click:append-inner="showCurrentPwd = !showCurrentPwd"
-          variant="outlined" />
-
-        <v-text-field
-          v-model="newPwd"
-          label="New Password"
-          :type="showNewPwd ? 'text' : 'password'"
-          :append-inner-icon="showNewPwd ? 'mdi-eye-off' : 'mdi-eye'"
-          @click:append-inner="showNewPwd = !showNewPwd"
-          variant="outlined" />
-        <v-text-field
-          v-model="confirmPwd"
-          label="Confirm New Password"
-          :type="showConfirmPwd ? 'text' : 'password'"
-          :append-inner-icon="showConfirmPwd ? 'mdi-eye-off' : 'mdi-eye'"
-          @click:append-inner="showConfirmPwd = !showConfirmPwd"
-          variant="outlined"
-          :error="confirmError"
-          :error-messages="confirmErrorMsg"
-          @blur="confirmTouched = true" />
-      </v-card-text>
-
-      <v-card-actions>
-        <v-spacer></v-spacer>
-        <v-btn text @click="cancel">Cancel</v-btn>
-        <v-btn color="primary" :disabled="!canSubmit" @click="submit">OK</v-btn>
-      </v-card-actions>
+          <v-text-field
+            v-model="newPwd"
+            label="New Password"
+            autocomplete="off"
+            :type="showNewPwd ? 'text' : 'password'"
+            :append-inner-icon="showNewPwd ? 'mdi-eye-off' : 'mdi-eye'"
+            @click:append-inner="showNewPwd = !showNewPwd"
+            variant="outlined" />
+          <v-text-field
+            v-model="confirmPwd"
+            label="Confirm New Password"
+            autocomplete="off"
+            :type="showConfirmPwd ? 'text' : 'password'"
+            :append-inner-icon="showConfirmPwd ? 'mdi-eye-off' : 'mdi-eye'"
+            @click:append-inner="showConfirmPwd = !showConfirmPwd"
+            variant="outlined"
+            :error="confirmError"
+            :error-messages="confirmErrorMsg"
+            @blur="confirmTouched = true" />
+        </v-card-text>
+        <v-card-actions>
+          <v-spacer></v-spacer>
+          <v-btn text @click="cancel">Cancel</v-btn>
+          <v-btn color="primary" :disabled="!canSubmit" @click="submit">OK</v-btn>
+        </v-card-actions>
+      </v-form>
     </v-card>
   </v-dialog>
 </template>
@@ -52,6 +55,7 @@ import { getOption, encryptAccts, decryptAccts } from '@/services/common';
 import { buildVerifierData, verifyPassword, encryptBlob } from '@/services/enc';
 import { setKey, getKey, clearKey } from '@/services/keyVault';
 import { useDocumentStore } from '@/stores/document';
+import { writeAuditLog } from '@/services/auditLog';
 
 const documentStore = useDocumentStore();
 
@@ -98,6 +102,7 @@ function open() {
 function cancel() {
   show.value = false;
   currentPwd.value = null;
+  confirmPwd.value = null;
   newPwd.value = null;
 }
 
@@ -225,24 +230,30 @@ async function submit() {
 
   const oldKey = getKey();
 
+  let decAccts = null;
+  let decDocs = null;
+  let decryptedFileEntries = null;
+  let reEncAccts = null;
+  let reEncDocs = null;
+
   try {
     blockScreen('Decrypt Accounts');
     console.log('Decrypt Accounts');
 
     const acctsSnapshot = await getDocs(collection(db, 'accounts'));
     const accts = acctsSnapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
-    const decAccts = await decryptAccts(accts);
+    decAccts = await decryptAccts(accts);
 
     blockScreen('Decrypt Documents');
     console.log('Decrypt Documents');
     const docsSnapshot = await getDocs(collection(db, 'documents'));
     const docs = docsSnapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
-    const decDocs = await decryptAccts(docs);
+    decDocs = await decryptAccts(docs);
 
     // Decrypt all document files with the OLD key, while it's still active
     blockScreen('Decrypt Document Images');
     console.log('Decrypt Document Images');
-    const decryptedFileEntries = await reEncryptDocumentFiles(docs);
+    decryptedFileEntries = await reEncryptDocumentFiles(docs);
 
     const verifierData = await buildVerifierData(newPwd.value);
     newPwd.value = null;
@@ -251,16 +262,18 @@ async function submit() {
 
     blockScreen('Encrypt Accounts');
     console.log('Encrypt Accounts');
-    const reEncAccts = await encryptAccts(decAccts);
+    reEncAccts = await encryptAccts(decAccts);
+    decAccts = null;
 
     blockScreen('Encrypt Documents');
     console.log('Encrypt Documents');
-    const reEncDocs = await encryptAccts(decDocs);
+    reEncDocs = await encryptAccts(decDocs);
+    decDocs = null;
 
     // Re-encrypt + re-upload files with the NEW key
-    blockScreen('Re-encrypt and upload  Document Images');
+    blockScreen('Re-encrypt and upload  Document Images.  \n\nNot restartable after this point. \n\nDo not interrupt.');
     console.log('Re-encrypt and upload  Document Images');
-    console.warn('Not coverable after this step');
+    console.warn('Not restartable after this step');
 
     // Failure to complete means that some or all document files are encrypted with new password
     // and uploaded to storage, but the password doesn't match the rest of the database including
@@ -274,6 +287,12 @@ async function submit() {
     await commitPasswordChange(verifierData, reEncAccts, reEncDocs);
     console.log('commitPasswordChange complete');
 
+    await writeAuditLog('passwordChange', {
+      accountsReEncrypted: reEncAccts.length,
+      documentsReEncrypted: reEncDocs.length,
+      filesReEncrypted: decryptedFileEntries.length,
+    });
+
     toast('Change of password is complete', 3000);
   } catch (error) {
     console.error('Password change failed:', error);
@@ -283,6 +302,10 @@ async function submit() {
       error.message || 'An unknown error occurred. Your old password is still active.'
     );
   } finally {
+    // Always runs — clears sensitive data regardless of success or failure
+    decryptedFileEntries = null;
+    reEncAccts = null;
+    reEncDocs = null;
     unblockScreen();
   }
 }

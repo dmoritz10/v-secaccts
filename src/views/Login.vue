@@ -36,7 +36,7 @@
     <v-dialog class="mt-16" v-model="dialogLogin" max-width="600" transition="fade-transition">
       <v-card class="pa-5">
         <v-card-title class="text-h5">Sign in Verification</v-card-title>
-        <v-form ref="form">
+        <v-form ref="form" @submit.prevent="submit">
           <!-- <v-text-field v-model="usr" label="User" required></v-text-field> -->
           <v-card-text>{{ greeting }}</v-card-text>
 
@@ -68,7 +68,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, watch, nextTick } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { auth, provider } from '@/firebase';
@@ -77,7 +77,6 @@ import { getOption, getUser } from '../services/common';
 import { alertDialog } from '@/ui/dialogState.js';
 import { verifyPassword } from '../services/enc.js';
 import { setKey, clearKey } from '@/services/keyVault';
-import { restoreAllSheets } from '@/services/restoreDB';
 
 const router = useRouter();
 const authStore = useAuthStore();
@@ -117,9 +116,14 @@ onMounted(async () => {
     });
   });
 
-  pwdFocus.value?.focus();
-
   console.log('Login.vue. onMounted complete');
+});
+
+watch(dialogLogin, async (isOpen) => {
+  if (isOpen) {
+    await nextTick();
+    setTimeout(() => pwdFocus.value?.focus(), 100);
+  }
 });
 
 const signIn = async () => {

@@ -66,7 +66,7 @@
     class="align-center justify-center"
     persistent
     :scrim="false"
-    style="background: rgba(0, 0, 0, 0.5)">
+    style="white-space: pre-line; background: rgba(0, 0, 0, 0.5)">
     <div class="text-center">
       <v-progress-circular indeterminate color="primary" size="64" width="6"></v-progress-circular>
 

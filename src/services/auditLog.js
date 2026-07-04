@@ -1,16 +1,19 @@
 import { db, auth } from '@/firebase';
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
 
 async function writeAuditLog(type, details) {
   try {
-    await addDoc(collection(db, 'auditLog'), {
+    // Generate timestamp-based ID — colons replaced with periods for Firestore compatibility
+    const id = new Date().toISOString().replace(/:/g, '.');
+    // e.g. "2026-07-03T20.28.42.000Z"
+
+    await setDoc(doc(db, 'auditLog', id), {
       type,
       timestamp: serverTimestamp(),
       user: auth.currentUser?.email || 'unknown',
       details,
     });
   } catch (error) {
-    // Audit log failure should never block the main operation
     console.error('Failed to write audit log:', error);
   }
 }
