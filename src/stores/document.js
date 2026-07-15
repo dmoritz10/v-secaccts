@@ -179,6 +179,7 @@ export const useDocumentStore = defineStore('document', () => {
         backPreviewUrl,
         ...accountFields
       } = formData;
+
       const isNew = !documentId;
       const docId = documentId || doc(collection(db, 'documents')).id; // pre-generate if new
 
@@ -268,7 +269,13 @@ export const useDocumentStore = defineStore('document', () => {
     const encryptedBlob = await encryptBlob(file);
     const path = `documents/${documentId}/${side}`;
     const fileRef = storageRef(storage, path);
-    await uploadBytes(fileRef, encryptedBlob);
+    try {
+      await uploadBytes(fileRef, encryptedBlob);
+    } catch (error) {
+      console.error('Error uploading bytes', error);
+      alertDialog('Error uploading bytes', error);
+      throw error;
+    }
     return { path, type: file.type };
   }
 
