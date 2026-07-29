@@ -45,7 +45,11 @@
       <v-card-title class="text-h6">{{ state.prompt.title }}</v-card-title>
       <v-card-text>
         <div v-html="state.prompt.message" class="mb-3"></div>
-        <v-text-field v-model="state.prompt.input" :label="state.prompt.label" hide-details />
+        <v-text-field
+          v-model="state.prompt.input"
+          autocomplete="one-time-code"
+          :label="state.prompt.label"
+          hide-details />
       </v-card-text>
       <v-card-actions>
         <v-spacer></v-spacer>
