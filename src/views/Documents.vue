@@ -201,12 +201,12 @@ const documentName = computed(() => route.query.name || '');
 onMounted(async () => {
   try {
     if (!documentStore.isLoaded) {
-      await documentStore.subscribeToAccounts();
+      await documentStore.subscribeToDocuments();
       console.log('Documents.vue subscribed, documentStore.isLoaded:', documentStore.isLoaded);
     }
   } catch (error) {
-    console.error('Documents.vue subscribeToAccounts failed:', error);
-    alertDialog('Documents subscribeToAccounts failed', error);
+    console.error('Documents.vue subscribeToDocuments failed:', error);
+    alertDialog('Documents subscribeToDocuments failed', error);
   }
   console.log('Documents.vue. onMounted complete');
 

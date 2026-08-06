@@ -45,8 +45,12 @@ service cloud.firestore {
     // 1. Users Collection
     // Read-only for the app. All management happens in the Firebase Console.
     match /users/{userId} {
-      allow read: if isWhitelistedEmail() && request.auth.uid == userId;
+      allow read: if isFullyAuthorized();
       allow write: if false; 
+      // Whoever runs ChangePassword must be able to clear wrappedKeys for all users
+      match /wrappedKeys/{credentialId} {
+        allow read, write: if isFullyAuthorized();
+      }
     }
 
     // 2. Sensitive collections
@@ -61,13 +65,21 @@ service cloud.firestore {
       allow read, create, update: if isFullyAuthorized();
       allow delete: if isAdmin() || isPartner();
     }
-    
-    // 4. Global Fallback
+
+    // 4. Limit options vault accesss to admin
+    match /options/{optionId} {
+      allow read: if isFullyAuthorized();
+      allow write: if optionId == 'vault' ? isAdmin() : isFullyAuthorized();
+    }
+
+    // Global Fallback
     // For any other collections default to Admin-only deletion for safety.
     match /{collection}/{document} {
       allow read, create, update: if isFullyAuthorized();
       allow delete: if isAdmin();
     }
   }
+
+  
 }
 

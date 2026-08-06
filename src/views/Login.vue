@@ -9,21 +9,7 @@
               <v-col class="text-center">
                 <h1 class="subtitle-1 grey--text text-center">Secure Accounts Authorization</h1>
               </v-col>
-              <!-- Sandwich / 3-dot menu -->
-              <v-col cols="1" class="d-flex justify-end">
-                <!-- <v-menu location="bottom-end">
-                  <template #activator="{ props }">
-                    <v-btn icon v-bind="props" variant="text">
-                      <v-icon>mdi-dots-vertical</v-icon>
-                    </v-btn>
-                  </template>
-                  <v-list>
-                    <v-list-item @click="restoreAllSheets">
-                      <v-list-item-title>Restore DB from Backup</v-list-item-title>
-                    </v-list-item>
-                  </v-list>
-                </v-menu> -->
-              </v-col>
+              <v-col cols="1" class="d-flex justify-end"></v-col>
             </v-row>
           </v-sheet>
         </v-col>
@@ -32,12 +18,21 @@
     <v-row class="my-10" justify="center">
       <v-btn id="customGoogleBtn" color="primary" rounded large @click="signIn" class="google-btn">Sign in</v-btn>
     </v-row>
-    <!-- Modal (v-dialog) -->
+
     <v-dialog class="mt-16" v-model="dialogLogin" max-width="600" transition="fade-transition">
       <v-card class="pa-5">
         <v-card-title class="text-h5">Sign in Verification</v-card-title>
+
+        <!-- NEW: biometric unlock offered first if this device has an enrolled credential -->
+        <v-card-text v-if="biometricAvailable">
+          <v-btn block color="primary" variant="tonal" @click="submitBiometric" :loading="biometricBusy" class="mb-4">
+            <v-icon start>mdi-fingerprint</v-icon>
+            Unlock with Fingerprint
+          </v-btn>
+          <div class="text-center text-caption text-grey">or use your password below</div>
+        </v-card-text>
+
         <v-form ref="form" @submit.prevent="submit">
-          <!-- <v-text-field v-model="usr" label="User" required></v-text-field> -->
           <v-card-text>{{ greeting }}</v-card-text>
 
           <v-text-field
@@ -52,7 +47,6 @@
             required
             variant="outlined" />
 
-          <!-- <v-text-field type="password" v-model="pwd" ref="pwdFocus" label="Password" required></v-text-field> -->
           <v-card-text>
             <div v-html="msg"></div>
           </v-card-text>
@@ -62,6 +56,19 @@
             <v-btn color="grey" text @click="clearDialog">Cancel</v-btn>
           </v-card-actions>
         </v-form>
+      </v-card>
+    </v-dialog>
+
+    <!-- NEW: one-time post-login prompt to enroll this device's fingerprint -->
+    <v-dialog v-model="dialogEnroll" max-width="480" persistent>
+      <v-card class="pa-5">
+        <v-card-title class="text-h6">Enable Fingerprint Unlock?</v-card-title>
+        <v-card-text>Use this device's fingerprint reader instead of your password next time.</v-card-text>
+        <v-card-actions>
+          <v-spacer></v-spacer>
+          <v-btn color="primary" @click="enrollBiometric" :loading="enrollBusy">Enable</v-btn>
+          <v-btn color="grey" text @click="skipEnroll">Not Now</v-btn>
+        </v-card-actions>
       </v-card>
     </v-dialog>
   </v-container>
@@ -77,6 +84,7 @@ import { getOption, getUser } from '../services/common';
 import { alertDialog } from '@/ui/dialogState.js';
 import { verifyPassword } from '../services/enc.js';
 import { setKey, clearKey } from '@/services/keyVault';
+import { getStoredCredentials, unlockWithBiometrics, registerBiometricUnlock } from '@/services/webauthnVault.js'; // new file — see webauthnVault.js sketch
 
 const router = useRouter();
 const authStore = useAuthStore();
@@ -89,25 +97,34 @@ const pwdFocus = ref(null);
 const dialogLogin = ref(false);
 const msg = ref('&nbsp;');
 
+const biometricAvailable = ref(false);
+const biometricBusy = ref(false);
+const storedCredentials = ref([]);
+
+const dialogEnroll = ref(false);
+const enrollBusy = ref(false);
+let pendingEnrollKey = null; // holds the extractable key only between submit() and enrollBiometric()/skipEnroll()
+
 onMounted(async () => {
-  // Clear auth store on mount to force Firestore re-authentication
   authStore.clearUser();
   msg.value = '&nbsp;';
 
-  // Wait for Firebase auth to initialize
   await new Promise((resolve) => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
       if (user) {
-        // Firebase user exists, set basic data and prompt for Firestore verification
         authStore.setUser({
           name: user.displayName,
           email: user.email,
           uid: user.uid,
         });
         greeting.value = `Hi ${user.displayName.split(' ')[0]}`;
+
+        // NEW: check whether this browser/device has a usable, previously-enrolled
+        // credential for this uid before showing the dialog
+        await checkBiometricAvailability(user.uid);
+
         dialogLogin.value = true;
       } else {
-        // No Firebase user, clear store and keep dialog closed
         authStore.clearUser();
         dialogLogin.value = false;
       }
@@ -127,8 +144,6 @@ watch(dialogLogin, async (isOpen) => {
 });
 
 const signIn = async () => {
-  console.log('signIn');
-
   try {
     const googleUser = await signInWithPopup(auth, provider);
     authStore.setUser({
@@ -136,8 +151,13 @@ const signIn = async () => {
       email: googleUser.user.email,
       uid: googleUser.user.uid,
     });
+
+    // NEW: the one-shot onAuthStateChanged listener from onMounted has already
+    // unsubscribed by this point, so this check has to happen here too —
+    // otherwise biometricAvailable silently stays false on every normal sign-in.
+    await checkBiometricAvailability(googleUser.user.uid);
+
     dialogLogin.value = true;
-    // onAuthStateChanged handles setting user data and showing dialog
   } catch (error) {
     authStore.clearUser();
     dialogLogin.value = false;
@@ -152,19 +172,59 @@ const clearDialog = () => {
   authStore.clearUser();
 };
 
-async function submit() {
+// NEW: check for a usable credential — only meaningful if the browser supports
+// conditional UI / platform authenticators AND this uid has at least one enrolled credential
+async function checkBiometricAvailability(uid) {
+  biometricAvailable.value = false;
+  storedCredentials.value = [];
+
+  if (!window.PublicKeyCredential) return;
+
+  try {
+    const platformAvailable = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+    if (!platformAvailable) return;
+
+    const creds = await getStoredCredentials(uid); // Firestore read: users/{uid}/wrappedKeys
+    if (creds.length > 0) {
+      storedCredentials.value = creds;
+      biometricAvailable.value = true;
+    }
+  } catch (err) {
+    console.warn('Biometric availability check failed:', err);
+  }
+}
+
+// NEW: fingerprint unlock path — mirrors what `submit()` does after password success
+const submitBiometric = async () => {
+  biometricBusy.value = true;
   msg.value = '&nbsp;';
 
-  // One-time routine to initialize the vault option
-  // It is important to fully decrypt all categories before running
-  // (async () => {
-  //   const password = prompt("Enter the shared encryption password (for setup only):");
-  //   const verifierData = await initializeVerifier(password);
+  try {
+    const key = await unlockWithBiometrics({ storedCredentials: storedCredentials.value });
+    if (!key) throw new Error('no key returned');
 
-  //   console.log("Verifier object to store in Firebase:");
-  //   console.log(JSON.stringify(verifierData, null, 2));
-  // })();
-  // return;
+    setKey(key);
+
+    const userAuth = await getUser(authStore.currUser.uid);
+    authStore.setUser({
+      ...authStore.currUser,
+      userName: userAuth.name,
+      admin: userAuth.admin,
+    });
+
+    dialogLogin.value = false;
+    router.replace('/categories');
+  } catch (err) {
+    console.warn('Biometric unlock failed, falling back to password:', err);
+    msg.value = 'Fingerprint unlock failed — use your password.';
+    clearKey();
+  } finally {
+    biometricBusy.value = false;
+  }
+};
+
+async function submit() {
+  msg.value = '&nbsp;';
 
   const vault = await getOption('vault');
   if (!vault) {
@@ -183,23 +243,25 @@ async function submit() {
     return;
   }
 
-  // pwd.value = 'hidan#';
-  var key = await verifyPassword(pwd.value, vault);
+  // CHANGED: no local device tracking — always request an extractable key when this
+  // browser supports platform authenticators. If already enrolled here, the person
+  // can just use the fingerprint button instead of the password path, so this branch
+  // mainly matters the first time (or times) a device logs in via password.
+  const needsExtractable = !!window.PublicKeyCredential;
+  var key = await verifyPassword(pwd.value, vault, needsExtractable);
 
+  const enteredPwd = pwd.value; // not persisted; only held in closure for the enroll step below
   pwd.value = null;
   showCurrentPwd.value = false;
 
   if (!key) {
     msg.value = 'Invalid Login';
-
-    // authStore.clearUser();
     clearKey();
     return;
   }
 
   setKey(key);
 
-  // Update currUser with verified credentials
   authStore.setUser({
     ...authStore.currUser,
     userName: userAuth.name,
@@ -208,6 +270,52 @@ async function submit() {
 
   dialogLogin.value = false;
 
+  // NEW: offer enrollment if this device has no credential yet and platform auth exists.
+  // Capture the extractable key HERE, while it's still in scope — do not try to
+  // retrieve it later from a separate handler.
+  if (needsExtractable) {
+    const platformAvailable = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().catch(
+      () => false
+    );
+    if (platformAvailable) {
+      pendingEnrollKey = key;
+      dialogEnroll.value = true;
+      return; // don't navigate yet — wait for enroll/skip
+    }
+  }
+
+  router.replace('/categories');
+}
+
+// NEW: enrollment handlers
+async function enrollBiometric() {
+  if (!pendingEnrollKey) {
+    console.warn('No pending extractable key — cannot enroll');
+    dialogEnroll.value = false;
+    router.replace('/categories');
+    return;
+  }
+
+  enrollBusy.value = true;
+  try {
+    await registerBiometricUnlock({
+      userId: authStore.currUser.uid,
+      userDisplayName: authStore.currUser.userName,
+      masterKey: pendingEnrollKey,
+    });
+  } catch (err) {
+    console.warn('Enrollment failed:', err);
+  } finally {
+    pendingEnrollKey = null; // don't hold the extractable key in memory any longer than necessary
+    enrollBusy.value = false;
+    dialogEnroll.value = false;
+    router.replace('/categories');
+  }
+}
+
+function skipEnroll() {
+  pendingEnrollKey = null;
+  dialogEnroll.value = false;
   router.replace('/categories');
 }
 </script>

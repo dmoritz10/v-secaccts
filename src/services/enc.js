@@ -2,7 +2,7 @@ import { updateOption } from '@/services/common';
 import { getKey } from '@/services/keyVault';
 
 // Derive key from password + salt
-async function deriveKey(password, saltBase64) {
+async function deriveKey(password, saltBase64, needsExtractable) {
   const textEncoder = new TextEncoder();
   const base64ToBytes = (base64) => Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
 
@@ -19,7 +19,7 @@ async function deriveKey(password, saltBase64) {
     },
     keyMaterial,
     { name: 'AES-GCM', length: 256 },
-    false,
+    needsExtractable,
     ['encrypt', 'decrypt']
   );
   return key;
@@ -111,14 +111,14 @@ async function decryptBlob(encryptedBlob, originalMimeType) {
 /* ----------------------------------------
    4️⃣ Verify password and return key
 ---------------------------------------- */
-async function verifyPassword(password, stored) {
+async function verifyPassword(password, stored, needsExtractable = false) {
   const textDecoder = new TextDecoder();
 
   const base64ToBytes = (base64) => Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
 
   const { salt, verifier } = stored; // verifier: { data, iv }
 
-  const key = await deriveKey(password, salt);
+  const key = await deriveKey(password, salt, needsExtractable);
 
   try {
     // Try decrypting
