@@ -89,5 +89,6 @@ export default defineConfig({
   base: '/', // Required for Firebase Hosting
   server: {
     port: 3000,
+    strictPort: true,
   },
 });

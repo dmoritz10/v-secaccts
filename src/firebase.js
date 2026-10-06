@@ -3,7 +3,7 @@ import { initializeAppCheck, ReCaptchaEnterpriseProvider } from 'firebase/app-ch
 import { getFirestore } from 'firebase/firestore';
 import { getAuth, GoogleAuthProvider } from 'firebase/auth';
 import { getStorage } from 'firebase/storage';
-import { getAI, getGenerativeModel } from 'firebase/ai';
+import { getAI, getGenerativeModel, GoogleAIBackend } from 'firebase/ai';
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_GOOGLE_API_KEY,
@@ -19,7 +19,6 @@ const app = initializeApp(firebaseConfig);
 // App Check must be initialized before other services
 if (typeof window !== 'undefined') {
   if (import.meta.env.DEV) {
-    console.log('App Check debug token:', import.meta.env.VITE_APPCHECK_DEBUG_TOKEN);
     // Debug token for local development only — never ships to production
     self.FIREBASE_APPCHECK_DEBUG_TOKEN = import.meta.env.VITE_APPCHECK_DEBUG_TOKEN;
   }
@@ -35,7 +34,10 @@ const auth = getAuth(app);
 const provider = new GoogleAuthProvider();
 const storage = getStorage(app);
 
-const ai = getAI(app);
+const ai = getAI(app, {
+  backend: new GoogleAIBackend(),
+  useLimitedUseAppCheckTokens: true,
+});
 const aiModel = getGenerativeModel(ai, {
   model: 'gemini-2.5-flash',
   generationConfig: { responseMimeType: 'application/json' },

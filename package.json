@@ -1,6 +1,6 @@
 {
   "name": "v-secaccts",
-  "version": "2.3.1",
+  "version": "2.3.3",
   "private": true,
   "type": "module",
   "scripts": {
@@ -16,7 +16,7 @@
     "cropperjs": "^1.6.2",
     "date-fns": "^4.1.0",
     "dayjs": "^1.11.21",
-    "firebase": "^11.9.1",
+    "firebase": "^12.19.0",
     "heic2any": "^0.0.4",
     "marked": "^16.4.0",
     "pdfjs-dist": "^6.1.200",
