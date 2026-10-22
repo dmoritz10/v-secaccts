@@ -159,10 +159,13 @@ export const useDocumentStore = defineStore('document', () => {
       console.log('Unsubscribing from documents...');
       unsubscribeDocuments.value();
       unsubscribeDocuments.value = null;
-      state.isLoaded = false;
-      state.items = [];
-      isInitialLoad = true;
     }
+
+    state.isLoaded = false;
+    state.items = [];
+    state.formData = {};
+    dialog.value = false;
+    isInitialLoad = true;
   };
 
   const saveDocument = async (formData) => {

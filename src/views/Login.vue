@@ -145,6 +145,7 @@ watch(dialogLogin, async (isOpen) => {
 
 const signIn = async () => {
   try {
+    console.log('Provider parameters:', provider.getCustomParameters());
     const googleUser = await signInWithPopup(auth, provider);
     authStore.setUser({
       name: googleUser.user.displayName,
@@ -164,12 +165,17 @@ const signIn = async () => {
   }
 };
 
-const clearDialog = () => {
+const clearDialog = async () => {
   dialogLogin.value = false;
   msg.value = '&nbsp;';
   pwd.value = '';
   showCurrentPwd.value = false;
+
+  clearKey();
+  pendingEnrollKey = null;
   authStore.clearUser();
+
+  await signOut(auth);
 };
 
 // NEW: check for a usable credential — only meaningful if the browser supports

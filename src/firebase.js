@@ -32,6 +32,10 @@ if (typeof window !== 'undefined') {
 const db = getFirestore(app);
 const auth = getAuth(app);
 const provider = new GoogleAuthProvider();
+// used to test admin privledges
+// provider.setCustomParameters({
+//   prompt: 'select_account',
+// });
 const storage = getStorage(app);
 
 const ai = getAI(app, {

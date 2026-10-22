@@ -41,7 +41,7 @@
           </v-btn>
         </div>
         <div>
-          <v-btn color="primary" variant="tonal" class="pa-2" @click.stop="handleSignOut">Sign out</v-btn>
+          <v-btn color="primary" variant="tonal" class="pa-2" @click.stop="authStore.handleSignOut">Sign out</v-btn>
         </div>
       </div>
 
@@ -131,14 +131,14 @@ async function checkEncryptedDataField() {
 }
 
 const handleSignOut = async () => {
+  clearKey();
+  authStore.clearUser();
+
   try {
     await signOut(auth);
-    authStore.clearUser();
-    clearKey();
-    router.replace('/');
   } catch (error) {
-    authStore.clearUser();
-    clearKey();
+    console.error('Firebase sign-out failed:', error);
+  } finally {
     router.replace('/');
   }
 };

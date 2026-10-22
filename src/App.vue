@@ -30,11 +30,15 @@
 <script setup>
 import UiContainer from './ui/UiContainer.vue';
 
-import { computed } from 'vue';
+import { computed, onMounted, onUnmounted, watch, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+
+import { useAuthStore } from '@/stores/auth';
+import { getKey } from '@/services/keyVault';
 
 const route = useRoute();
 const router = useRouter();
+const authStore = useAuthStore();
 
 const showBottomNav = computed(() => !route.meta.hideBottomNav);
 
@@ -51,4 +55,73 @@ function selectTab(tab) {
   else if (tab === 'settings') router.push('/settings');
   else router.push('/categories');
 }
+
+// Activity monitor ___________________________________________
+
+const INACTIVITY_LIMIT = 15 * 60 * 1000;
+
+let lastActivity = Date.now();
+let inactivityTimer = null;
+let signingOut = false;
+
+const activityEvents = ['pointerdown', 'keydown', 'touchstart', 'scroll'];
+
+function recordActivity() {
+  if (!document.hidden) {
+    lastActivity = Date.now();
+  }
+}
+
+async function checkInactivity() {
+  if (signingOut || !getKey()) return;
+
+  if (Date.now() - lastActivity >= INACTIVITY_LIMIT) {
+    signingOut = true;
+
+    console.log('Inactivity time out.  Signing out.');
+
+    try {
+      await authStore.handleSignOut();
+    } finally {
+      signingOut = false;
+    }
+  }
+}
+
+function handleVisibilityChange() {
+  if (!document.hidden) {
+    checkInactivity();
+  }
+}
+
+onMounted(() => {
+  lastActivity = Date.now();
+
+  activityEvents.forEach((event) => {
+    window.addEventListener(event, recordActivity, { passive: true });
+  });
+
+  document.addEventListener('visibilitychange', handleVisibilityChange);
+
+  inactivityTimer = setInterval(checkInactivity, 30 * 1000);
+});
+
+onUnmounted(() => {
+  activityEvents.forEach((event) => {
+    window.removeEventListener(event, recordActivity);
+  });
+
+  document.removeEventListener('visibilitychange', handleVisibilityChange);
+
+  clearInterval(inactivityTimer);
+});
+
+watch(
+  () => route.path,
+  (newPath, oldPath) => {
+    if ((oldPath === '/' || oldPath === '/login') && newPath !== '/' && newPath !== '/login') {
+      lastActivity = Date.now();
+    }
+  }
+);
 </script>

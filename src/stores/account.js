@@ -160,13 +160,16 @@ export const useAccountStore = defineStore('account', () => {
 
   const unsubscribeFromAccounts = () => {
     if (unsubscribeAccounts.value) {
-      console.log('Unsubscribing from accounts...');
+      console.log('Unsubscribing from accounts ...');
       unsubscribeAccounts.value();
       unsubscribeAccounts.value = null;
-      state.isLoaded = false;
-      state.items = [];
-      isInitialLoad = true;
     }
+
+    state.isLoaded = false;
+    state.items = [];
+    state.formData = {};
+    dialog.value = false;
+    isInitialLoad = true;
   };
 
   const saveAccount = async (formData) => {

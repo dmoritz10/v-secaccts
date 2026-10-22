@@ -34,7 +34,7 @@
                         <v-list-item-title>Show all Auto Pay</v-list-item-title>
                       </v-list-item>
 
-                      <v-list-item @click="handleSignOut">
+                      <v-list-item @click="authStore.handleSignOut">
                         <v-list-item-title>Sign out</v-list-item-title>
                       </v-list-item>
                       <v-divider></v-divider>
@@ -155,7 +155,6 @@ import { auth } from '../firebase';
 import { signOut } from 'firebase/auth';
 import CategoryDialog from '@/components/CategoryDialog.vue';
 import { alertDialog } from '@/ui/dialogState.js';
-import { clearKey } from '@/services/keyVault';
 import { marked } from 'marked';
 import { getStorage } from 'firebase/storage';
 import { getApp } from 'firebase/app';
@@ -262,19 +261,6 @@ const scrollToCategory = (scrollTo) => {
         element.classList.add('sheets-focus');
       }
     });
-  }
-};
-
-const handleSignOut = async () => {
-  try {
-    await signOut(auth);
-    authStore.clearUser();
-    clearKey();
-    router.replace('/');
-  } catch (error) {
-    authStore.clearUser();
-    clearKey();
-    router.replace('/');
   }
 };
 

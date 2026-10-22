@@ -55,13 +55,23 @@ service cloud.firestore {
 
     // 2. Sensitive collections
     // All can read/edit, but only Admin can delete.
-    match /categories/{category} {
+    match /categories/{id} {
+      allow read, create, update: if isFullyAuthorized();
+      allow delete: if isAdmin();
+    }
+
+    match /docCategories/{id} {
       allow read, create, update: if isFullyAuthorized();
       allow delete: if isAdmin();
     }
 
     // 3. read/edit AND delete
-    match /accounts/{account} {
+    match /accounts/{id} {
+      allow read, create, update: if isFullyAuthorized();
+      allow delete: if isAdmin() || isPartner();
+    }
+
+    match /documents/{id} {
       allow read, create, update: if isFullyAuthorized();
       allow delete: if isAdmin() || isPartner();
     }
@@ -69,15 +79,33 @@ service cloud.firestore {
     // 4. Limit options vault accesss to admin
     match /options/{optionId} {
       allow read: if isFullyAuthorized();
-      allow write: if optionId == 'vault' ? isAdmin() : isFullyAuthorized();
+
+      allow create: if isAdmin();
+
+      allow update: if isAdmin() ||
+        (
+          isFullyAuthorized() &&
+          resource.data.key != 'vault' &&
+          request.resource.data.key != 'vault'
+        );
+
+      allow delete: if isAdmin() ||
+        (
+          isFullyAuthorized() &&
+          resource.data.key != 'vault'
+        );
     }
 
-    // Global Fallback
-    // For any other collections default to Admin-only deletion for safety.
-    match /{collection}/{document} {
+    match /auditLog/{id} {
       allow read, create, update: if isFullyAuthorized();
       allow delete: if isAdmin();
     }
+
+    // Global Fallback
+    // Explicitly deny access to unspecified collections
+  match /{collection}/{document} {
+    allow read, write: if false;
+  }
   }
 
   

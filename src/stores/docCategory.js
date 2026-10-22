@@ -121,10 +121,13 @@ export const useDocCategoryStore = defineStore('docCategory', () => {
       console.log('Unsubscribing from docCategories...');
       unsubscribeDocCategories.value();
       unsubscribeDocCategories.value = null;
-      state.isLoaded = false;
-      state.items = [];
-      isInitialLoad = true;
     }
+
+    state.isLoaded = false;
+    state.items = [];
+    state.formData = {};
+    dialog.value = false;
+    isInitialLoad = true;
   };
 
   const docCategoryNameFor = (docCategoryId) => {

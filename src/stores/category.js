@@ -123,10 +123,13 @@ export const useCategoryStore = defineStore('category', () => {
       console.log('Unsubscribing from categories...');
       unsubscribeCategories.value();
       unsubscribeCategories.value = null;
-      state.isLoaded = false;
-      state.items = [];
-      isInitialLoad = true;
     }
+
+    state.isLoaded = false;
+    state.items = [];
+    state.formData = {};
+    dialog.value = false;
+    isInitialLoad = true;
   };
 
   const categoryNameFor = (categoryId) => {

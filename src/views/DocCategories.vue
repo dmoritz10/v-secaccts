@@ -31,7 +31,7 @@
                         <v-list-item-title>Show all Favorites</v-list-item-title>
                       </v-list-item>
 
-                      <v-list-item @click="handleSignOut">
+                      <v-list-item @click="authStore.handleSignOut">
                         <v-list-item-title>Sign out</v-list-item-title>
                       </v-list-item>
                       <v-divider></v-divider>
@@ -252,14 +252,14 @@ const scrollToDocCategory = (scrollTo) => {
 };
 
 const handleSignOut = async () => {
+  clearKey();
+  authStore.clearUser();
+
   try {
     await signOut(auth);
-    authStore.clearUser();
-    clearKey();
-    router.replace('/');
   } catch (error) {
-    authStore.clearUser();
-    clearKey();
+    console.error('Firebase sign-out failed:', error);
+  } finally {
     router.replace('/');
   }
 };
