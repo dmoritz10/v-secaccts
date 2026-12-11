@@ -36,3 +36,4 @@ coverage
 .env.development
 .env.development.local
 .env.development.*.local
+.firebridge/session.json
