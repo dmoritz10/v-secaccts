@@ -70,7 +70,6 @@ import { auth } from '../firebase';
 import { signOut } from 'firebase/auth';
 import { alertDialog } from '@/ui/dialogState.js';
 import { clearKey } from '@/services/keyVault';
-import { marked } from 'marked';
 import { VERSION, BUILD_DATE } from '@/services/version-info.js';
 import { db } from '@/firebase';
 import { collection, query, getDocs, where } from 'firebase/firestore';
@@ -141,14 +140,5 @@ const handleSignOut = async () => {
   } finally {
     router.replace('/');
   }
-};
-
-const about = async () => {
-  const res = await fetch('/about.md');
-  if (!res.ok) throw new Error(`HTTP ${res.status} while fetching about.md`);
-  const markdown = await res.text();
-  let html = marked.parse(markdown);
-  html = html.replace('VERSION', VERSION).replace('DATE', BUILD_DATE);
-  alertDialog('About Secure Accounts', html);
 };
 </script>

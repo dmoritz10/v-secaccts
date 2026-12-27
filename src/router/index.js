@@ -29,8 +29,9 @@ const router = createRouter({
   routes,
 });
 
-router.beforeEach(async (to, from, next) => {
+router.beforeEach(async (to) => {
   const authStore = useAuthStore();
+
   // Wait for Firebase auth to initialize
   await new Promise((resolve) => {
     const unsubscribe = auth.onAuthStateChanged((user) => {
@@ -40,13 +41,14 @@ router.beforeEach(async (to, from, next) => {
   });
 
   const isAuthenticated = authStore.currUser && authStore.currUser.userName && getKey();
+
   if (to.meta.requiresAuth && !isAuthenticated) {
     // Clear authStore to ensure fresh state on redirect to login
     authStore.clearUser();
-    next('/');
-  } else {
-    next();
+    return '/';
   }
+
+  return;
 });
 
 export default router;

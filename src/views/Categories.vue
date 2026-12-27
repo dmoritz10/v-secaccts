@@ -155,7 +155,6 @@ import { auth } from '../firebase';
 import { signOut } from 'firebase/auth';
 import CategoryDialog from '@/components/CategoryDialog.vue';
 import { alertDialog } from '@/ui/dialogState.js';
-import { marked } from 'marked';
 import { getStorage } from 'firebase/storage';
 import { getApp } from 'firebase/app';
 import { VERSION, BUILD_DATE } from '@/services/version-info.js';
@@ -262,15 +261,6 @@ const scrollToCategory = (scrollTo) => {
       }
     });
   }
-};
-
-const about = async () => {
-  const res = await fetch('/about.md');
-  if (!res.ok) throw new Error(`HTTP ${res.status} while fetching about.md`);
-  const markdown = await res.text();
-  let html = marked.parse(markdown);
-  html = html.replace('VERSION', VERSION).replace('DATE', BUILD_DATE);
-  alertDialog('About Secure Accounts', html);
 };
 </script>
 

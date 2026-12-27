@@ -24,13 +24,12 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate', // Automatically update service worker
       devOptions: {
-        enabled: false, // Enable PWA in development
+        enabled: false,
       },
       includeAssets: [
         '/icon-72x72.png',
         '/icon-96x96.png',
         '/icon-128x128.png',
-        '/icon-144x144.png',
         '/icon-144x144.png',
         '/icon-152x152.png',
         '/icon-192x192.png',
