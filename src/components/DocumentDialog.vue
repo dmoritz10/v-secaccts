@@ -10,7 +10,7 @@
 
       <v-card-text>
         <v-form ref="editForm">
-          <v-row dense>
+          <v-row density="compact">
             <v-col cols="8">
               <v-select
                 v-model="formData.docCategoryId"
@@ -79,7 +79,7 @@
 
           <!-- Front file section -->
           <div class="file-section">
-            <div class="text-subtitle-2 mb-2">Front</div>
+            <div class="text-title-small mb-2">Front</div>
 
             <div v-if="frontPreview" class="file-preview mb-2">
               <div class="preview-wrapper">
@@ -139,7 +139,7 @@
 
           <!-- Back file section -->
           <div class="file-section">
-            <div class="text-subtitle-2 mb-2">Back</div>
+            <div class="text-title-small mb-2">Back</div>
 
             <div v-if="backPreview" class="file-preview mb-2">
               <div class="preview-wrapper">

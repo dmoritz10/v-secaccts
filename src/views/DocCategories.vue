@@ -37,7 +37,7 @@
                       <v-divider></v-divider>
                       <v-list-item>
                         <v-list-item-title>
-                          <div class="text-caption">
+                          <div class="text-body-small">
                             Version: {{ VERSION }}
                             <br />
                             {{ BUILD_DATE }}
@@ -73,7 +73,7 @@
                     hide-details
                     autofocus
                     @click:clear="onClearSearch" />
-                  <div class="text-caption text-center text-grey-darken-1 mt-1">
+                  <div class="text-body-small text-center text-grey-darken-1 mt-1">
                     Showing {{ docCategoryStore.filteredDocCategories.length }} of
                     {{ docCategoryStore.state.items.length }}
                   </div>
@@ -83,16 +83,16 @@
           </v-col>
         </v-row>
 
-        <v-row dense class="mx-0 px-0 mt-0 mb-3 pt-2" style="background-color: #f9f9f9">
+        <v-row density="compact" class="mx-0 px-0 mt-0 mb-3 pt-2" style="background-color: #f9f9f9">
           <v-col v-for="docCategory in docCategoryStore.filteredDocCategories" :key="docCategory.id" cols="12">
             <v-card
-              elevation="2"
+              elevation="1"
               class="d-flex align-center pa-2 mx-3"
               color="blue-lighten-4"
               variant="elevated"
               :id="`docCategory-${docCategory.id}`"
               @click="goToDocCategoryAccounts(docCategory.id)">
-              <v-card-title class="text-h6 wrap-card-title" style="white-space: pre-line; line-height: 1.2">
+              <v-card-title class="text-title-large wrap-card-title" style="white-space: pre-line; line-height: 1.2">
                 {{ docCategory.name }}
               </v-card-title>
               <v-spacer></v-spacer>

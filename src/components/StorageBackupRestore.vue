@@ -5,7 +5,7 @@
       <v-card>
         <v-card-title>Storage Backup/Restore</v-card-title>
         <v-card-text>
-          <p class="text-body-2 mb-3">
+          <p class="text-body-medium mb-3">
             Creates a dated snapshot of all document files in Storage. Up to 3 snapshots are kept — oldest is deleted
             automatically.
           </p>
@@ -23,7 +23,7 @@
             color="primary"
             height="8"
             rounded></v-progress-linear>
-          <div v-if="backupProgress" class="text-caption mt-1">
+          <div v-if="backupProgress" class="text-body-small mt-1">
             {{ backupProgress.completed }} / {{ backupProgress.total }} files
           </div>
         </v-card-text>
@@ -33,7 +33,7 @@
       <v-card>
         <v-card-title>Storage Restore</v-card-title>
         <v-card-text>
-          <p class="text-body-2 mb-3">
+          <p class="text-body-medium mb-3">
             Restores all document files from a chosen backup snapshot.
             <strong>Current files will be overwritten.</strong>
           </p>
@@ -64,11 +64,11 @@
             color="error"
             height="8"
             rounded></v-progress-linear>
-          <div v-if="restoreProgress" class="text-caption mt-1">
+          <div v-if="restoreProgress" class="text-body-small mt-1">
             {{ restoreProgress.completed }} / {{ restoreProgress.total }} files
           </div>
 
-          <p v-if="availableBackups.length === 0 && !isLoadingBackups" class="text-caption text-grey mt-2">
+          <p v-if="availableBackups.length === 0 && !isLoadingBackups" class="text-body-small text-grey mt-2">
             No backups available yet. Run a backup first.
           </p>
         </v-card-text>

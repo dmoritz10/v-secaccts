@@ -11,7 +11,7 @@
   <!-- Alert Dialog -->
   <v-dialog v-model="state.alert.visible" persistent max-width="400">
     <v-card>
-      <v-card-title class="text-h6" v-html="state.alert.title"></v-card-title>
+      <v-card-title class="text-title-large" v-html="state.alert.title"></v-card-title>
       <v-card-text v-html="state.alert.message"></v-card-text>
       <v-card-actions>
         <v-spacer></v-spacer>
@@ -25,7 +25,7 @@
   <!-- Confirm Dialog -->
   <v-dialog v-model="state.confirm.visible" persistent max-width="420">
     <v-card>
-      <v-card-title class="text-h6" v-html="state.confirm.title"></v-card-title>
+      <v-card-title class="text-title-large" v-html="state.confirm.title"></v-card-title>
       <v-card-text v-html="state.confirm.message"></v-card-text>
       <v-card-actions>
         <v-spacer></v-spacer>
@@ -42,7 +42,7 @@
   <!-- Prompt Dialog -->
   <v-dialog v-model="state.prompt.visible" persistent max-width="420">
     <v-card>
-      <v-card-title class="text-h6">{{ state.prompt.title }}</v-card-title>
+      <v-card-title class="text-title-large">{{ state.prompt.title }}</v-card-title>
       <v-card-text>
         <div v-html="state.prompt.message" class="mb-3"></div>
         <v-text-field
@@ -74,7 +74,7 @@
     <div class="text-center">
       <v-progress-circular indeterminate color="primary" size="64" width="6"></v-progress-circular>
 
-      <div class="text-white mt-4 font-weight-bold text-h6">
+      <div class="text-white mt-4 font-weight-bold text-title-large">
         {{ state.block.message }}
       </div>
     </div>

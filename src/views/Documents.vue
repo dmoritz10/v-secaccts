@@ -78,17 +78,17 @@
         </v-row>
 
         <!-- cards -->
-        <v-row dense class="mx-0 px-0 mt-0 mb-3 pt-2" style="background-color: #f9f9f9">
+        <v-row density="compact" class="mx-0 px-0 mt-0 mb-3 pt-2" style="background-color: #f9f9f9">
           <v-col v-for="account in filteredDocuments" :key="account.id" cols="12">
             <v-card
-              elevation="2"
+              elevation="1"
               class="pa-2 mx-3"
               color="blue-lighten-4"
               variant="elevated"
               :id="'account-' + account.id"
               @click="goToAccount(account)">
               <v-card-title
-                class="text-h6 wrap-card-title mb-0 d-flex align-center"
+                class="text-title-large wrap-card-title mb-0 d-flex align-center"
                 style="white-space: pre-line; line-height: 1.2">
                 <!-- The title text stays on the left -->
                 <span>{{ account.name }}</span>
@@ -108,39 +108,21 @@
               <v-card-subtitle v-if="!documentStore.selectedAllDocs" class="pt-0 mt-n2">
                 {{ account.provider }}
               </v-card-subtitle>
-              <v-row dense justify="end" no-gutters class="mt-n3">
+              <v-row density="compact" no-gutters class="mt-n3 justify-end">
                 <v-col cols="1">
-                  <v-btn
-                    icon
-                    small
-                    flat
-                    outlined
-                    class="transparent-btn close-btn"
-                    @click.stop="documentStore.cycleFavorite(account.id, account.favorite, true)">
+                  <v-btn icon small flat outlined class="transparent-btn close-btn" @click.stop="documentStore.cycleFavorite(account.id, account.favorite, true);">
                     <v-icon :color="account.favorite === true ? 'blue' : account.favorite || undefined">
                       {{ account.favorite ? 'mdi-star' : 'mdi-star-outline' }}
                     </v-icon>
                   </v-btn>
                 </v-col>
                 <v-col cols="1" class="mx-5">
-                  <v-btn
-                    icon
-                    small
-                    flat
-                    outlined
-                    class="transparent-btn close-btn"
-                    @click.stop="documentStore.openDocumentDialog(account)">
+                  <v-btn icon small flat outlined class="transparent-btn close-btn" @click.stop="documentStore.openDocumentDialog(account);">
                     <v-icon>mdi-pencil-outline</v-icon>
                   </v-btn>
                 </v-col>
                 <v-col cols="1">
-                  <v-btn
-                    v-if="authStore.currUser.admin"
-                    icon
-                    small
-                    outlined
-                    class="transparent-btn close-btn"
-                    @click.stop="documentStore.deleteDocument(account.id)">
+                  <v-btn v-if="authStore.currUser.admin" icon small outlined class="transparent-btn close-btn" @click.stop="documentStore.deleteDocument(account.id);">
                     <v-icon>mdi-delete-outline</v-icon>
                   </v-btn>
                 </v-col>

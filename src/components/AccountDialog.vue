@@ -10,7 +10,7 @@
       </v-card-title>
       <v-card-text>
         <v-form ref="editForm">
-          <v-row dense>
+          <v-row density="compact">
             <v-col cols="8">
               <v-select
                 v-model="formData.categoryId"

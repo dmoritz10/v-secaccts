@@ -47,8 +47,8 @@
 
       <!-- VERSION BLOCK: Pins to the bottom -->
       <div class="pa-4 text-center text-grey-darken-1 mt-auto">
-        <div class="text-caption font-weight-medium">The Account Companion</div>
-        <div class="text-caption">
+        <div class="text-body-small font-weight-medium">The Account Companion</div>
+        <div class="text-body-small">
           Version: {{ VERSION }}
           <br />
           {{ BUILD_DATE }}

@@ -40,7 +40,7 @@
                       <v-divider></v-divider>
                       <v-list-item>
                         <v-list-item-title>
-                          <div class="text-caption">
+                          <div class="text-body-small">
                             Version: {{ VERSION }}
                             <br />
                             {{ BUILD_DATE }}
@@ -76,7 +76,7 @@
                     hide-details
                     autofocus
                     @click:clear="onClearSearch" />
-                  <div class="text-caption text-center text-grey-darken-1 mt-1">
+                  <div class="text-body-small text-center text-grey-darken-1 mt-1">
                     Showing {{ categoryStore.filteredCategories.length }} of {{ categoryStore.state.items.length }}
                   </div>
                 </v-col>
@@ -85,15 +85,15 @@
           </v-col>
         </v-row>
 
-        <v-row dense class="mx-0 px-0 mt-0 mb-3 pt-2" style="background-color: #f9f9f9">
+        <v-row density="compact" class="mx-0 px-0 mt-0 mb-3 pt-2" style="background-color: #f9f9f9">
           <v-col v-for="category in categoryStore.filteredCategories" :key="category.id" cols="12">
             <v-card
-              elevation="2"
+              elevation="1"
               class="d-flex align-center pa-2 mx-3"
               color="amber-lighten-4"
               :id="`category-${category.id}`"
               @click="goToCategoryAccounts(category.id)">
-              <v-card-title class="text-h6 wrap-card-title" style="white-space: pre-line; line-height: 1">
+              <v-card-title class="text-title-large wrap-card-title" style="white-space: pre-line; line-height: 1">
                 {{ category.name }}
               </v-card-title>
               <v-spacer></v-spacer>

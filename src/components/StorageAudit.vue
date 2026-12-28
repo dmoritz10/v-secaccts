@@ -3,7 +3,7 @@
     <v-card>
       <v-card-title>Storage & Encryption Audit</v-card-title>
       <v-card-text>
-        <p class="text-body-2 mb-3">
+        <p class="text-body-medium mb-3">
           Verifies Storage/Firestore structural integrity and confirms all encrypted data is decryptable with the
           current key.
         </p>
@@ -32,7 +32,7 @@
           </div>
           <!-- Encryption issues -->
           <div v-if="auditResults.encryptionIssues.length" class="mb-3">
-            <div class="text-subtitle-2 text-error mb-1">Encryption issues:</div>
+            <div class="text-title-small text-error mb-1">Encryption issues:</div>
             <v-list density="compact">
               <v-list-item
                 v-for="issue in auditResults.encryptionIssues"
@@ -44,7 +44,7 @@
 
           <!-- Orphaned Storage files -->
           <div v-if="auditResults.orphanedStorageFiles.length" class="mb-3">
-            <div class="text-subtitle-2 text-error mb-1">Orphaned Storage files:</div>
+            <div class="text-title-small text-error mb-1">Orphaned Storage files:</div>
             <v-list density="compact">
               <v-list-item
                 v-for="file in auditResults.orphanedStorageFiles"
@@ -56,7 +56,7 @@
 
           <!-- Broken refs -->
           <div v-if="auditResults.brokenFirestoreRefs.length" class="mb-3">
-            <div class="text-subtitle-2 text-error mb-1">Broken Firestore references:</div>
+            <div class="text-title-small text-error mb-1">Broken Firestore references:</div>
             <v-list density="compact">
               <v-list-item
                 v-for="doc in auditResults.brokenFirestoreRefs"
@@ -68,7 +68,7 @@
 
           <!-- Matched with sizes -->
           <div v-if="auditResults.matched.length">
-            <div class="text-subtitle-2 font-weight-bold mb-1">
+            <div class="text-title-small font-weight-bold mb-1">
               Verified Storage: {{ auditResults.matched.length }} folders / {{ auditResults.fileCount }} files /
               {{ auditResults.totalStorageUsedFormatted }}
             </div>

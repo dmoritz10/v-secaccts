@@ -1,6 +1,6 @@
 <template>
   <v-container class="pt-5 bg-grey-lighten-3">
-    <v-sheet class="px-4 py-10 mb-5" elevation="5" rounded>
+    <v-sheet class="px-4 py-10 mb-5" elevation="2" rounded>
       <v-row class="align-center justify-center">
         <v-col cols="12" class="py-0 px-0">
           <v-sheet class="mx-3 px-2 pt-3 pb-3 mt-1 mb-0" rounded>
@@ -15,13 +15,13 @@
         </v-col>
       </v-row>
     </v-sheet>
-    <v-row class="my-10" justify="center">
+    <v-row class="my-10 justify-center">
       <v-btn id="customGoogleBtn" color="primary" rounded large @click="signIn" class="google-btn">Sign in</v-btn>
     </v-row>
 
     <v-dialog class="mt-16" v-model="dialogLogin" max-width="600" transition="fade-transition">
       <v-card class="pa-5">
-        <v-card-title class="text-h5">Sign in Verification</v-card-title>
+        <v-card-title class="text-headline-small">Sign in Verification</v-card-title>
 
         <!-- NEW: biometric unlock offered first if this device has an enrolled credential -->
         <v-card-text v-if="biometricAvailable">
@@ -29,7 +29,7 @@
             <v-icon start>mdi-fingerprint</v-icon>
             Unlock with Fingerprint
           </v-btn>
-          <div class="text-center text-caption text-grey">or use your password below</div>
+          <div class="text-center text-body-small text-grey">or use your password below</div>
         </v-card-text>
 
         <v-form ref="form" @submit.prevent="submit">
@@ -62,7 +62,7 @@
     <!-- NEW: one-time post-login prompt to enroll this device's fingerprint -->
     <v-dialog v-model="dialogEnroll" max-width="480" persistent>
       <v-card class="pa-5">
-        <v-card-title class="text-h6">Enable Fingerprint Unlock?</v-card-title>
+        <v-card-title class="text-title-large">Enable Fingerprint Unlock?</v-card-title>
         <v-card-text>Use this device's fingerprint reader instead of your password next time.</v-card-text>
         <v-card-actions>
           <v-spacer></v-spacer>
