@@ -18,10 +18,10 @@
         <span>Documents</span>
       </v-btn>
 
-      <!-- Fixed typo 'setings' -> 'settings' to match your method parameter -->
-      <v-btn value="settings" @click="selectTab('settings')">
+      <!-- Fixed typo 'setings' -> 'admin' to match your method parameter -->
+      <v-btn value="admin" @click="selectTab('admin')">
         <v-icon>mdi-cog-outline</v-icon>
-        <span>Settings</span>
+        <span>Admin Console</span>
       </v-btn>
     </v-bottom-navigation>
   </v-app>
@@ -44,7 +44,7 @@ const showBottomNav = computed(() => !route.meta.hideBottomNav);
 
 const activeTab = computed(() => {
   if (route.path.startsWith('/docCategories')) return 'docCategories';
-  if (route.path.startsWith('/settings')) return 'settings'; // no trailing spaces
+  if (route.path.startsWith('/admin')) return 'admin'; // no trailing spaces
   return 'categories';
 });
 
@@ -52,7 +52,7 @@ function selectTab(tab) {
   if (tab === activeTab.value) return;
   if (tab === 'categories') router.push('/categories');
   else if (tab === 'docCategories') router.push('/docCategories');
-  else if (tab === 'settings') router.push('/settings');
+  else if (tab === 'admin') router.push('/admin');
   else router.push('/categories');
 }
 

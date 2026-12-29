@@ -3,6 +3,31 @@ import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import vueDevTools from 'vite-plugin-vue-devtools';
 import { VitePWA } from 'vite-plugin-pwa';
+import Vuetify, { transformAssetUrls } from 'vite-plugin-vuetify';
+
+function mdiWoff2Only() {
+  return {
+    name: 'mdi-woff2-only',
+    enforce: 'pre',
+
+    transform(code, id) {
+      if (!id.includes('@mdi/font/css/materialdesignicons')) {
+        return;
+      }
+
+      return code.replace(
+        /@font-face\s*\{[^}]*\}/,
+        `@font-face {
+          font-family: "Material Design Icons";
+          src: url("../fonts/materialdesignicons-webfont.woff2") format("woff2");
+          font-weight: normal;
+          font-style: normal;
+          font-display: block;
+        }`
+      );
+    },
+  };
+}
 
 export default defineConfig({
   optimizeDeps: {
@@ -19,8 +44,15 @@ export default defineConfig({
     ],
   },
   plugins: [
-    vue(),
+    vue({
+      template: { transformAssetUrls },
+    }),
     vueDevTools(),
+    Vuetify({
+      // keep autoImport: true for Vuetify internal components (like v-btn)
+      // but the general 'Components()' scanner is removed below.
+      autoImport: true,
+    }),
     VitePWA({
       registerType: 'autoUpdate', // Automatically update service worker
       devOptions: {
@@ -68,6 +100,7 @@ export default defineConfig({
         ],
       },
     }),
+    mdiWoff2Only(),
   ],
   resolve: {
     alias: {

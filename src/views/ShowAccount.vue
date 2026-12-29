@@ -37,9 +37,9 @@
               <tr>
                 <td class="text-green-darken-3 font-weight-bold">Category</td>
                 <td>
-                  <h3>
+                  <span class="text-body-medium font-weight-bold">
                     {{ categoryStore.categoryNameFor(currentAccount?.categoryId) }}
-                  </h3>
+                  </span>
                 </td>
                 <td class="icon-cell">
                   <v-icon
@@ -53,7 +53,9 @@
               <tr>
                 <td class="text-green-darken-3 font-weight-bold">Login</td>
                 <td>
-                  <h3>{{ currentAccount?.login }}</h3>
+                  <span class="text-body-medium font-weight-bold">
+                    {{ currentAccount?.login }}
+                  </span>
                 </td>
                 <td class="icon-cell">
                   <v-icon
@@ -65,9 +67,9 @@
               <tr>
                 <td class="text-green-darken-3 font-weight-bold">Password</td>
                 <td>
-                  <h3>
+                  <span class="text-body-medium font-weight-bold">
                     {{ currentAccount?.password }}
-                  </h3>
+                  </span>
                 </td>
                 <td class="icon-cell">
                   <v-icon
@@ -81,7 +83,9 @@
               <tr v-if="currentAccount?.accountNbr">
                 <td class="text-green-darken-3 font-weight-bold">Account Number</td>
                 <td>
-                  <h3>{{ currentAccount?.accountNbr }}</h3>
+                  <span class="text-body-medium font-weight-bold">
+                    {{ currentAccount?.accountNbr }}
+                  </span>
                 </td>
                 <td class="icon-cell">
                   <v-icon
@@ -94,7 +98,9 @@
               <tr v-if="currentAccount?.favorite">
                 <td class="text-green-darken-3 font-weight-bold">Favorite</td>
                 <td>
-                  <h3>{{ currentAccount?.favorite ? 'Yes' : 'No' }}</h3>
+                  <span class="text-body-medium font-weight-bold">
+                    {{ currentAccount?.favorite ? 'Yes' : 'No' }}
+                  </span>
                 </td>
                 <td class="icon-cell">
                   <v-icon
@@ -111,13 +117,13 @@
                     target="_blank"
                     rel="noopener noreferrer"
                     class="text-decoration-none text-primary">
-                    <h3>
+                    <span class="text-body-medium font-weight-bold">
                       {{
                         currentAccount?.loginUrl && currentAccount?.loginUrl.length > 20
                           ? currentAccount?.loginUrl.slice(0, 20) + '...'
                           : currentAccount?.loginUrl
                       }}
-                    </h3>
+                    </span>
                   </a>
                 </td>
                 <td class="icon-cell">
@@ -130,7 +136,8 @@
               <tr v-if="currentAccount?.autoPay">
                 <td class="text-green-darken-3 font-weight-bold">Auto Pay</td>
                 <td>
-                  <h3>{{ currentAccount?.autoPay }}</h3>
+                  <
+                  <span class="text-body-medium font-weight-bold">>{{ currentAccount?.autoPay }}</span>
                 </td>
                 <td class="icon-cell">
                   <v-icon
@@ -142,7 +149,9 @@
               <tr v-if="currentAccount?.pinNbr">
                 <td class="text-green-darken-3 font-weight-bold">Pin Number</td>
                 <td>
-                  <h3>{{ currentAccount?.pinNbr }}</h3>
+                  <span class="text-body-medium font-weight-bold">
+                    {{ currentAccount?.pinNbr }}
+                  </span>
                 </td>
 
                 <td class="icon-cell">
@@ -156,12 +165,13 @@
                 <td class="text-green-darken-3 font-weight-bold">Security Q&A</td>
 
                 <td class="value-cell">
-                  <h3
+                  <span
+                    class="text-body-medium font-weight-bold"
                     style="white-space: pre-line"
                     @click="toggleRow(currentAccount.id)"
                     :class="['description-text', { 'is-expanded': isExpanded[currentAccount.id] }]">
                     {{ currentAccount.securityQA }}
-                  </h3>
+                  </span>
                 </td>
 
                 <td class="icon-cell">
@@ -175,12 +185,13 @@
                 <td class="text-green-darken-3 font-weight-bold">Notes</td>
 
                 <td class="value-cell">
-                  <h3
+                  <span
+                    class="text-body-medium font-weight-bold"
                     style="white-space: pre-line"
                     @click="toggleRow(currentAccount.id)"
                     :class="['description-text', { 'is-expanded': isExpanded[currentAccount.id] }]">
                     {{ currentAccount.notes }}
-                  </h3>
+                  </span>
                 </td>
 
                 <td class="icon-cell">
@@ -193,7 +204,9 @@
               <tr v-if="currentAccount?.lastChange">
                 <td class="text-green-darken-3 font-weight-bold">Last Change</td>
                 <td>
-                  <h3>{{ currentAccount?.lastChange }}</h3>
+                  <span class="text-body-medium font-weight-bold">
+                    {{ currentAccount?.lastChange }}
+                  </span>
                 </td>
                 <td class="icon-cell">
                   <v-icon
@@ -205,7 +218,9 @@
               <tr v-if="currentAccount?.dateAdd">
                 <td class="text-green-darken-3 font-weight-bold">Date Add</td>
                 <td>
-                  <h3>{{ currentAccount?.dateAdd }}</h3>
+                  <span class="text-body-medium font-weight-bold">
+                    {{ currentAccount?.dateAdd }}
+                  </span>
                 </td>
                 <td class="icon-cell">
                   <v-icon
@@ -392,7 +407,8 @@ const handleSave = async (formData) => {
   height: 36px;
 }
 .compressed-table :deep(td) {
-  padding: 4px 8px;
+  height: 32px !important;
+  padding: 2px 8px !important;
   font-size: 0.875rem;
 }
 .compressed-table {
@@ -412,6 +428,40 @@ const handleSave = async (formData) => {
 .compressed-table :deep(.icon-cell) {
   width: 48px; /* Fixed width for copy icon */
   text-align: center;
+}
+
+.photo-details td {
+  height: auto !important;
+  padding: 4px 6px !important;
+  vertical-align: top;
+  font-size: 16px;
+}
+
+.photo-label {
+  width: 25%;
+  text-align: right;
+  color: #21805b;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.photo-value {
+  text-align: left;
+  white-space: pre-line;
+  font-weight: 500;
+}
+
+.photo-details td.photo-caption {
+  text-align: center;
+  padding: 4px 0 8px !important;
+  font-size: 16px;
+}
+
+.photo-details td {
+  height: auto !important;
+  padding: 4px 6px !important;
+  vertical-align: top;
+  font-size: 16px;
 }
 .description-text {
   cursor: pointer;

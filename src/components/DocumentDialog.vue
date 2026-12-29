@@ -4,8 +4,8 @@
       <v-card-title class="d-flex align-center sticky-header border-b mx-2">
         <span>{{ formData.documentId ? 'Edit Document' : 'Add Document' }}</span>
         <v-spacer></v-spacer>
-        <v-btn color="primary" variant="text" class="px-0" @click="saveEdit(formData)">Save</v-btn>
-        <v-btn color="error" variant="text" class="px-0" @click="$emit('cancel', {})">Cancel</v-btn>
+        <v-btn color="primary" variant="text" class="px-0 text-body-large" @click="saveEdit(formData)">Save</v-btn>
+        <v-btn variant="text" class="px-0 text-body-large" @click="$emit('cancel', {})">Cancel</v-btn>
       </v-card-title>
 
       <v-card-text>

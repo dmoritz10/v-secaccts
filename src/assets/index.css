@@ -1,9 +1,7 @@
 .v-card {
   transition: all 0.3s;
 }
-.v-card:hover {
-  background-color: #f5f5f5;
-}
+
 .v-card.sheets-focus {
   box-shadow:
     rgba(50, 50, 93, 0.25) 0px 30px 60px -12px inset,

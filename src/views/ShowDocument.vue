@@ -37,9 +37,9 @@
               <tr>
                 <td class="text-green-darken-3 font-weight-bold">Category</td>
                 <td>
-                  <h3>
+                  <span class="text-body-medium font-weight-bold">
                     {{ docCategoryStore.docCategoryNameFor(currentDocument?.docCategoryId) }}
-                  </h3>
+                  </span>
                 </td>
                 <td class="icon-cell">
                   <v-icon
@@ -54,7 +54,9 @@
               <tr v-if="currentDocument?.provider && !docCatIsANote">
                 <td class="text-green-darken-3 font-weight-bold">Provider</td>
                 <td>
-                  <h3>{{ currentDocument?.provider }}</h3>
+                  <span class="text-body-medium font-weight-bold">
+                    {{ currentDocument?.provider }}
+                  </span>
                 </td>
                 <td class="icon-cell">
                   <v-icon
@@ -67,7 +69,9 @@
               <tr v-if="currentDocument?.favorite">
                 <td class="text-green-darken-3 font-weight-bold">Favorite</td>
                 <td>
-                  <h3>{{ currentDocument?.favorite ? 'Yes' : 'No' }}</h3>
+                  <span class="text-body-medium font-weight-bold">
+                    {{ currentDocument?.favorite ? 'Yes' : 'No' }}
+                  </span>
                 </td>
                 <td class="icon-cell">
                   <v-icon
@@ -80,9 +84,9 @@
               <tr v-if="currentDocument?.docNbr && !docCatIsANote">
                 <td class="text-green-darken-3 font-weight-bold">{{ docNbrFieldLabel }}</td>
                 <td>
-                  <h3>
+                  <span class="text-body-medium font-weight-bold">
                     {{ currentDocument?.docNbr }}
-                  </h3>
+                  </span>
                 </td>
                 <td class="icon-cell">
                   <v-icon
@@ -94,7 +98,9 @@
               <tr v-if="currentDocument?.pinNbr && !docCatIsANote">
                 <td class="text-green-darken-3 font-weight-bold">{{ pinNbrFieldLabel }}</td>
                 <td>
-                  <h3>{{ currentDocument?.pinNbr }}</h3>
+                  <span class="text-body-medium font-weight-bold">
+                    {{ currentDocument?.pinNbr }}
+                  </span>
                 </td>
                 <td class="icon-cell">
                   <v-icon
@@ -106,7 +112,9 @@
               <tr v-if="currentDocument?.expiry">
                 <td class="text-green-darken-3 font-weight-bold">Expiry</td>
                 <td>
-                  <h3>{{ currentDocument?.expiry }}</h3>
+                  <span class="text-body-medium font-weight-bold">
+                    {{ currentDocument?.expiry }}
+                  </span>
                 </td>
                 <td class="icon-cell">
                   <v-icon
@@ -118,12 +126,18 @@
               <tr v-if="currentDocument?.notes">
                 <td class="text-green-darken-3 font-weight-bold">Notes</td>
                 <td class="value-cell">
-                  <h3
+                  <span
+                    class="text-body-medium font-weight-bold"
                     style="white-space: pre-line"
                     @click="toggleRow(currentDocument.id)"
-                    :class="['description-text', { 'is-expanded': isExpanded[currentDocument.id] }]">
+                    :class="[
+                      'description-text',
+                      {
+                        'is-expanded': isExpanded[currentDocument.id],
+                      },
+                    ]">
                     {{ currentDocument.notes }}
-                  </h3>
+                  </span>
                 </td>
                 <td class="icon-cell">
                   <v-icon
@@ -165,7 +179,9 @@
               <tr v-if="currentDocument?.lastChange">
                 <td class="text-green-darken-3 font-weight-bold">Last Change</td>
                 <td>
-                  <h3>{{ currentDocument?.lastChange }}</h3>
+                  <span class="text-body-medium font-weight-bold">
+                    {{ currentDocument?.lastChange }}
+                  </span>
                 </td>
                 <td class="icon-cell">
                   <v-icon
@@ -177,7 +193,9 @@
               <tr v-if="currentDocument?.dateAdd">
                 <td class="text-green-darken-3 font-weight-bold">Date Add</td>
                 <td>
-                  <h3>{{ currentDocument?.dateAdd }}</h3>
+                  <span class="text-body-medium font-weight-bold">
+                    {{ currentDocument?.dateAdd }}
+                  </span>
                 </td>
                 <td class="icon-cell">
                   <v-icon
@@ -441,7 +459,6 @@ const handleSave = async (formData) => {
 }
 .compressed-table :deep(td:nth-child(2)) {
   width: 100%; /* Take remaining space */
-  word-break: break-all; /* Aggressively wrap long content */
   max-width: calc(100% - 168px); /* 120px (first) + 48px (third) */
 }
 .compressed-table :deep(.icon-cell) {

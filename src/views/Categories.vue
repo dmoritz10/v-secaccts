@@ -15,7 +15,7 @@
               elevation="0"
               rounded>
               <v-row class="align-center">
-                <v-col cols="1" class="d-flex justify-start">
+                <v-col cols="2" class="d-flex justify-start">
                   <v-menu v-model="menuOpen" content-class="flush-sheet-menu">
                     <template #activator="{ props }">
                       <v-btn icon v-bind="props" variant="text" class="no-capsule">
@@ -55,7 +55,7 @@
                   <h1 class="subtitle-1 grey--text text-center">Accounts</h1>
                 </v-col>
 
-                <v-col cols="1" class="d-flex align-center justify-end">
+                <v-col cols="2" class="d-flex align-center justify-end">
                   <v-btn icon variant="text" class="no-capsule" @click="categoryStore.toggleSearch()">
                     <v-icon>{{ categoryStore.state.isSearchActive ? 'mdi-close' : 'mdi-magnify' }}</v-icon>
                   </v-btn>

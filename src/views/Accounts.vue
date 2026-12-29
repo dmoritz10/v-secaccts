@@ -18,9 +18,11 @@
                   </v-icon>
                 </v-col>
                 <v-col class="text-center">
-                  <h1 class="subtitle-1 grey--text text-center" style="white-space: pre-line; line-height: 1.2">
+                  <span
+                    style="white-space: pre-line; line-height: 1.2"
+                    class="text-headline-large font-weight-bold text-center">
                     {{ accountStore.selectedAllAccts ? `All ${accountStore.selectedAllAccts}` : categoryName }}
-                  </h1>
+                  </span>
                 </v-col>
                 <!-- Sandwich / 3-dot menu -->
                 <v-col cols="1" class="d-flex justify-end">
@@ -121,19 +123,37 @@
                   </v-btn>
                 </v-col>
                 <v-col cols="1" class="mx-5">
-                  <v-btn icon small flat outlined class="transparent-btn close-btn" @click.stop="accountStore.cycleFavorite(account.id, account.favorite, authStore.currUser.admin);">
+                  <v-btn
+                    icon
+                    small
+                    flat
+                    outlined
+                    class="transparent-btn close-btn"
+                    @click.stop="accountStore.cycleFavorite(account.id, account.favorite, authStore.currUser.admin)">
                     <v-icon :color="account.favorite === true ? 'blue' : account.favorite || undefined">
                       {{ account.favorite ? 'mdi-star' : 'mdi-star-outline' }}
                     </v-icon>
                   </v-btn>
                 </v-col>
                 <v-col cols="1" class="mr-5">
-                  <v-btn icon small flat outlined class="transparent-btn close-btn" @click.stop="accountStore.openAccountDialog(account);">
+                  <v-btn
+                    icon
+                    small
+                    flat
+                    outlined
+                    class="transparent-btn close-btn"
+                    @click.stop="accountStore.openAccountDialog(account)">
                     <v-icon>mdi-pencil-outline</v-icon>
                   </v-btn>
                 </v-col>
                 <v-col cols="1">
-                  <v-btn v-if="authStore.currUser.admin" icon small outlined class="transparent-btn close-btn" @click.stop="accountStore.deleteAccount(account.id);">
+                  <v-btn
+                    v-if="authStore.currUser.admin"
+                    icon
+                    small
+                    outlined
+                    class="transparent-btn close-btn"
+                    @click.stop="accountStore.deleteAccount(account.id)">
                     <v-icon>mdi-delete-outline</v-icon>
                   </v-btn>
                 </v-col>

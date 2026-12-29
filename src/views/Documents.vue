@@ -18,9 +18,11 @@
                   </v-icon>
                 </v-col>
                 <v-col class="text-center">
-                  <h1 style="white-space: pre-line; line-height: 1.2" class="subtitle-1 grey--text text-center">
+                  <span
+                    style="white-space: pre-line; line-height: 1.2"
+                    class="text-headline-large font-weight-bold text-center">
                     {{ documentStore.selectedAllDocs ? `All ${documentStore.selectedAllDocs}` : documentName }}
-                  </h1>
+                  </span>
                 </v-col>
                 <!-- Sandwich / 3-dot menu -->
                 <v-col cols="1" class="d-flex justify-end">
@@ -46,12 +48,9 @@
               </v-row>
               <v-row class="ma-0 pa-0">
                 <v-col class="text-center ma-0 pa-0" col="3">
-                  <h3 class="text-success ma-0 pa-0">
+                  <span class="text-success font-weight-bold ma-0 pa-0">
                     {{ filteredDocuments.length }}
-                  </h3>
-                  <!-- <p class="subtitle-1 grey--text text-center ma-0 pa-0">
-                    Documents
-                  </p> -->
+                  </span>
                 </v-col>
               </v-row>
             </v-sheet>
@@ -110,19 +109,37 @@
               </v-card-subtitle>
               <v-row density="compact" no-gutters class="mt-n3 justify-end">
                 <v-col cols="1">
-                  <v-btn icon small flat outlined class="transparent-btn close-btn" @click.stop="documentStore.cycleFavorite(account.id, account.favorite, true);">
+                  <v-btn
+                    icon
+                    small
+                    flat
+                    outlined
+                    class="transparent-btn close-btn"
+                    @click.stop="documentStore.cycleFavorite(account.id, account.favorite, true)">
                     <v-icon :color="account.favorite === true ? 'blue' : account.favorite || undefined">
                       {{ account.favorite ? 'mdi-star' : 'mdi-star-outline' }}
                     </v-icon>
                   </v-btn>
                 </v-col>
                 <v-col cols="1" class="mx-5">
-                  <v-btn icon small flat outlined class="transparent-btn close-btn" @click.stop="documentStore.openDocumentDialog(account);">
+                  <v-btn
+                    icon
+                    small
+                    flat
+                    outlined
+                    class="transparent-btn close-btn"
+                    @click.stop="documentStore.openDocumentDialog(account)">
                     <v-icon>mdi-pencil-outline</v-icon>
                   </v-btn>
                 </v-col>
                 <v-col cols="1">
-                  <v-btn v-if="authStore.currUser.admin" icon small outlined class="transparent-btn close-btn" @click.stop="documentStore.deleteDocument(account.id);">
+                  <v-btn
+                    v-if="authStore.currUser.admin"
+                    icon
+                    small
+                    outlined
+                    class="transparent-btn close-btn"
+                    @click.stop="documentStore.deleteDocument(account.id)">
                     <v-icon>mdi-delete-outline</v-icon>
                   </v-btn>
                 </v-col>
