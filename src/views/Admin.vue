@@ -2,13 +2,13 @@
   <v-app-bar flat :border="false" elevation="0">
     <v-row no-gutters class="mx-1 w-100 align-center">
       <v-col cols="2">
-        <v-btn icon="mdi-arrow-left" variant="text" @click="$router.push('/')" />
+        <v-btn icon="mdi-arrow-left" variant="text" @click="$router.push('/categories')" />
       </v-col>
       <v-col class="d-flex justify-center">
         <div
           class="text-title-large font-weight-medium cursor-pointer"
           style="letter-spacing: -1px !important"
-          @click="$router.push('/')">
+          @click="$router.push('/categories')">
           Admin Console
         </div>
       </v-col>

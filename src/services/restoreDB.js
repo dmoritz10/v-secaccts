@@ -14,6 +14,7 @@ import { app, db } from '@/firebase';
 import { auth, provider } from '@/firebase';
 import { signInWithPopup } from 'firebase/auth';
 import { alertDialog, promptDialog, confirmDialog, blockScreen, unblockScreen } from '@/ui/dialogState.js';
+import { selectSpreadsheet } from '@/services/spreadsheetPicker';
 
 export async function restoreAllSheets() {
   let auditLog = [];
@@ -28,9 +29,11 @@ export async function restoreAllSheets() {
     const accessToken = userCredential._tokenResponse.oauthAccessToken;
 
     // Select sheet to restore from
-    const selectedFile = await showPicker(accessToken);
-    const ssId = selectedFile.id;
+    const selectedFile = await selectSpreadsheet(accessToken, 'v-secaccts backup');
 
+    if (!selectedFile) return;
+
+    const ssId = selectedFile.id;
     const [ssName, sheets, SHEET_ID] = await getBackupSS(accessToken, ssId);
 
     if (!ssName) {
@@ -334,99 +337,7 @@ export async function verifyRestore(colNameA, colNameB) {
       results.push({ id, status, details: diffs.join('<br>') });
     }
   });
-
-  // 2. CRITICAL: This must be OUTSIDE the allIds.forEach loop
-  console.log(`Audit complete. Found ${results.length} total results with ${nbrErrs} documents with errors.`);
-  //   const tableRows = results
-  //     .map(
-  //       (res) => `
-  //   <tr>
-  //     <td style="border: 1px solid #ddd; padding: 8px;">${res.id}</td>
-  //     <td style="border: 1px solid #ddd; padding: 8px;">${res.status}</td>
-  //     <td style="border: 1px solid #ddd; padding: 8px;">${res.details}</td>
-  //   </tr>
-  // `
-  //     )
-  //     .join('');
-
-  //   // Wrap those rows in your table headers
-  //   const reportHtml = `
-  //   <table style="width:100%; border-collapse: collapse;">
-  //     <thead>
-  //       <tr style="background-color: #f2f2f2;">
-  //         <th>ID</th>
-  //         <th>Status</th>
-  //         <th>Details</th>
-  //       </tr>
-  //     </thead>
-  //     <tbody>
-  //       ${tableRows}
-  //     </tbody>
-  //   </table>
-  // `;
-  //   return reportHtml;
 }
-
-// export async function migrateAndEncryptAccts(catId) {
-//   console.time('migrationTime');
-
-//   const col = collection(db, 'accounts');
-//   const q = query(col, where('categoryId', '==', catId));
-//   const getAccts = await getDocs(q);
-//   let legacyAccts = getAccts.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
-
-//   try {
-//     const migrationPromises = legacyAccts.map(async (obj) => {
-//       const sensitivePayload = {};
-//       const plaintextRoot = {};
-
-//       // 1. Separate and Decrypt the fields item-by-item
-//       for (const key of Object.keys(obj)) {
-//         if (acctEncFlds.includes(key)) {
-//           // If the field exists and has a value, decrypt it first!
-//           if (obj[key] !== null && obj[key] !== undefined && obj[key] !== '') {
-//             try {
-//               // Decrypt the old individual field string back to plain text
-//               const decryptedValue = await decryptMessage(obj[key]);
-//               sensitivePayload[key] = decryptedValue;
-//             } catch (err) {
-//               console.error(`Failed to decrypt field [${key}] on doc [${obj.id}]:`, err);
-//               // Fallback to original value if decryption fails (or skip)
-//               sensitivePayload[key] = obj[key];
-//             }
-//           }
-//         } else {
-//           // Keep non-sensitive data (provider, categoryId, etc.) in the root layer
-//           plaintextRoot[key] = obj[key];
-//         }
-//       }
-
-//       // 2. Encrypt the entire gathered payload object block into a single string
-//       const encryptedString = await encryptMessage(JSON.stringify(sensitivePayload));
-
-//       // 3. Return the clean, unified document structure
-//       return {
-//         ...plaintextRoot,
-//         enc: true,
-//         encryptedData: encryptedString,
-//       };
-//     });
-
-//     // Resolve all 196 account migrations concurrently
-//     const migratedResults = await Promise.all(migrationPromises);
-
-//     console.log('migratedResults', migratedResults);
-
-//     console.timeEnd('migrationTime');
-//     console.log(`Successfully prepared ${migratedResults.length} accounts for the new schema!`);
-
-//     const bUpd = await updateAccts(migratedResults, true);
-
-//     // return migratedResults; // This array is now ready to overwrite your Firestore documents
-//   } catch (error) {
-//     console.error(`Migration failed: ${error.message}`);
-//   }
-// }
 
 const stableStringify = (obj) => {
   if (obj === null || typeof obj !== 'object') {
@@ -441,70 +352,3 @@ const stableStringify = (obj) => {
   });
   return '{' + result.join(',') + '}';
 };
-
-/**
- * Shows the Google File Picker to select a Spreadsheet
- * @param {string} accessToken - From your Firebase/Google login
- * @returns {Promise} - Resolves with {id, name}
- */
-export async function showPicker(accessToken) {
-  return new Promise((resolve, reject) => {
-    // 1. Ensure GAPI is available
-    if (typeof gapi === 'undefined') {
-      return reject('Google API client not loaded');
-    }
-
-    const viewWidth = window.innerWidth;
-    const viewHeight = window.innerHeight;
-
-    // Calculate a "Safe" size (90% of screen to allow for your PWA's margins)
-    const pickerWidth = viewWidth > 800 ? 800 : viewWidth * 0.95;
-    const pickerHeight = viewHeight > 600 ? 600 : viewHeight * 0.85;
-
-    gapi.load('picker', {
-      callback: () => {
-        // 1. Keep the view simple. Google usually defaults to 'Last Modified'
-        const view = new google.picker.DocsView(google.picker.ViewId.DOCS)
-          .setMimeTypes('application/vnd.google-apps.spreadsheet')
-          .setMode(google.picker.DocsViewMode.LIST);
-
-        const picker = new google.picker.PickerBuilder()
-          .addView(view)
-          .enableFeature(google.picker.Feature.NAV_HIDDEN)
-          .setOAuthToken(accessToken)
-          .setDeveloperKey(import.meta.env.VITE_GOOGLE_API_KEY)
-          .setOrigin(window.location.origin)
-          .setSize(pickerWidth, pickerHeight)
-          .setCallback((data) => {
-            if (data.action === google.picker.Action.PICKED) {
-              const file = data[google.picker.Response.DOCUMENTS][0];
-              resolve({ id: file.id, name: file.name });
-            }
-          })
-          .build();
-
-        picker.setVisible(true);
-
-        // 1. Create a "Watcher" that forces the alignment every time the Picker appears
-        const observer = new MutationObserver((mutations) => {
-          const pickerDialog = document.querySelector('.picker-dialog');
-          const pickerBg = document.querySelector('.picker-dialog-bg');
-
-          if (pickerDialog) {
-            pickerDialog.style.setProperty('transform', 'none', 'important');
-            pickerDialog.style.setProperty('top', '0px', 'important'); // Force to top
-            pickerDialog.style.setProperty('position', 'fixed', 'important');
-            pickerDialog.style.setProperty('z-index', '10001', 'important');
-          }
-
-          if (pickerBg) {
-            pickerBg.style.setProperty('z-index', '10000', 'important');
-          }
-        });
-
-        // 2. Start watching the body for the Picker being added to the DOM
-        observer.observe(document.body, { childList: true, subtree: true });
-      },
-    });
-  });
-}

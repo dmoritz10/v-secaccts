@@ -24,11 +24,13 @@
         <span>Admin Console</span>
       </v-btn>
     </v-bottom-navigation>
+    <SpreadsheetPickerDialog />
   </v-app>
 </template>
 
 <script setup>
 import UiContainer from './ui/UiContainer.vue';
+import SpreadsheetPickerDialog from '@/components/SpreadsheetPickerDialog.vue';
 
 import { computed, onMounted, onUnmounted, watch, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';

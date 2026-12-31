@@ -69,10 +69,7 @@
           </v-col>
         </v-row>
 
-        <!-- search -->
-        <!-- :model-value="accountStore.searchQuery" -->
-        <!-- @update:modelValue="accountStore.searchQuery = $event" -->
-        <v-row class="mx-0 px-0 my-0 pb-1" style="background-color: #f9f9f9">
+        <v-row class="mx-3 px-0 my-0 pb-1" style="background-color: #f9f9f9">
           <v-col cols="12" class="pb-0">
             <v-text-field
               v-model="accountStore.searchQuery"
@@ -90,7 +87,7 @@
 
         <!-- cards -->
         <v-row density="compact" class="mx-0 px-0 mt-0 mb-3 pt-2" style="background-color: #f9f9f9">
-          <v-col v-for="account in filteredAccounts" :key="account.id" cols="12">
+          <v-col v-for="account in filteredAccounts" :key="account.id" cols="12" md="6" lg="4">
             <v-card
               elevation="1"
               class="pa-2 mx-3"

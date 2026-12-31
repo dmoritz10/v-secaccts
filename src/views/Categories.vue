@@ -86,7 +86,7 @@
         </v-row>
 
         <v-row density="compact" class="mx-0 px-0 mt-0 mb-3 pt-2" style="background-color: #f9f9f9">
-          <v-col v-for="category in categoryStore.filteredCategories" :key="category.id" cols="12">
+          <v-col v-for="category in categoryStore.filteredCategories" :key="category.id" cols="12" md="6" lg="4">
             <v-card
               elevation="1"
               class="d-flex align-center pa-2 mx-3"

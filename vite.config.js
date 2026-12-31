@@ -44,9 +44,7 @@ export default defineConfig({
     ],
   },
   plugins: [
-    vue({
-      template: { transformAssetUrls },
-    }),
+    vue(),
     vueDevTools(),
     Vuetify({
       // keep autoImport: true for Vuetify internal components (like v-btn)
